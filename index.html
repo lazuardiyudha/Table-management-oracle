@@ -1,0 +1,838 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Table Management, ALTER TABLE & VIEW – Oracle Database</title>
+<style>
+:root{--bg:#f4f6fb;--c:#fff;--t:#1d2433;--m:#5b6477;--p:#c74634;--b:#e1e5ee;--ok:#1a7f4b;--bad:#c62828;--sub:#fdf1ef;--v:#fff0c2;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#10131a;--c:#1a1f2b;--t:#e8ebf2;--m:#9aa3b5;--b:#2b3243;--p:#ff7a66;--ok:#4cd08a;--bad:#ff8080;--sub:#2a1f22;--v:#4a3b10}}
+:root[data-theme="dark"]{--bg:#10131a;--c:#1a1f2b;--t:#e8ebf2;--m:#9aa3b5;--b:#2b3243;--p:#ff7a66;--ok:#4cd08a;--bad:#ff8080;--sub:#2a1f22;--v:#4a3b10}
+*{box-sizing:border-box}html{scroll-padding-top:120px;height:100%}
+body{margin:0;background:var(--bg);color:var(--t);font:15px/1.65 system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);background:#8f2d1f;z-index:10}
+header{background:linear-gradient(120deg,#8f2d1f,#c74634);color:#fff;padding:16px 16px 0;position:sticky;top:env(safe-area-inset-top,0px);z-index:5}
+header h1{margin:0;font-size:18px}header p{margin:2px 0 10px;font-size:12px;opacity:.9}
+nav{display:flex;gap:4px;overflow-x:auto}nav button{border:0;background:rgba(255,255,255,.16);color:#fff;padding:9px 14px;border-radius:8px 8px 0 0;font:600 14px inherit;cursor:pointer;white-space:nowrap}nav button.on{background:var(--bg);color:var(--p)}
+button:focus-visible,textarea:focus-visible,a:focus-visible{outline:3px solid #fbbf24;outline-offset:2px}
+main{max-width:920px;margin:0 auto;padding:16px}.hide{display:none}
+h2{margin:26px 0 8px;font-size:20px;border-left:5px solid var(--p);padding-left:10px}h3{margin:16px 0 4px;font-size:16px;color:var(--p)}
+section,.card{background:var(--c);border:1px solid var(--b);border-radius:12px;padding:6px 18px 16px;margin-bottom:14px}.card{padding:14px 16px}
+table{border-collapse:collapse;width:100%;font-size:13px}th,td{border:1px solid var(--b);padding:5px 8px;text-align:left}th{background:var(--sub)}.sc{overflow-x:auto;margin:6px 0}
+pre{background:#0f172a;color:#e2e8f0;padding:10px 12px;border-radius:8px;overflow-x:auto;font:13px/1.5 ui-monospace,Consolas,monospace;margin:8px 0}
+.k{color:#7dd3fc;font-weight:700}.s{color:#86efac}.cm{color:#94a3b8}
+code{background:var(--sub);padding:1px 5px;border-radius:4px;font-size:13px}
+.box{background:var(--sub);border-left:4px solid var(--p);padding:8px 12px;border-radius:6px;margin:10px 0}
+.story{border-left:4px solid #f59e0b;background:var(--v);padding:8px 12px;border-radius:6px;margin:8px 0;font-size:14px}
+.toc{display:flex;flex-wrap:wrap;gap:6px;margin:4px 0 10px}.toc a,.toc button{padding:5px 11px;border:1px solid var(--b);border-radius:20px;text-decoration:none;color:var(--t);background:var(--c);font:600 13px inherit;cursor:pointer}.toc button.on{background:var(--p);color:#fff;border-color:var(--p)}
+.erd{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px;margin:8px 0}.erd div{border:2px solid var(--p);border-radius:8px;padding:0 0 6px;font:13px/1.6 ui-monospace,Consolas,monospace;background:var(--c)}.erd b{display:block;background:var(--p);color:#fff;padding:3px 10px;margin-bottom:4px;font-family:system-ui}.erd span{display:block;padding:0 10px}
+textarea{width:100%;border:2px solid var(--b);border-radius:8px;padding:9px;font:13px/1.5 ui-monospace,Consolas,monospace;background:#0f172a;color:#e2e8f0;resize:vertical}textarea:focus{border-color:var(--p)}
+.pri{background:var(--p);color:#fff;border:0;padding:9px 16px;border-radius:8px;font:700 14px inherit;cursor:pointer;margin:8px 6px 8px 0}.sec{background:var(--c);color:var(--p);border:1px solid var(--p);padding:8px 12px;border-radius:8px;font:600 13px inherit;cursor:pointer;margin:8px 6px 8px 0}
+.msg{padding:6px 12px;border-radius:8px;font-weight:600;margin:4px 0 8px;font-size:14px}.msg.ok{background:rgba(26,127,75,.14);color:var(--ok)}.msg.bad{background:rgba(198,40,40,.12);color:var(--bad)}
+.qs{font:12px ui-monospace,Consolas,monospace;color:var(--m);margin-top:8px}
+canvas{width:100%;height:auto;border-radius:10px;display:block;background:#0f172a;margin:6px 0}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin:4px 0}.chips button{border:1px solid var(--b);background:var(--c);color:var(--t);border-radius:16px;padding:3px 10px;font:12px ui-monospace,Consolas,monospace;cursor:pointer}
+details{margin-top:6px}summary{cursor:pointer;font-weight:600;color:var(--p)}i.n{color:var(--m)}
+footer{text-align:center;color:var(--m);font-size:12px;padding:20px}footer b{display:block;color:var(--t);font-size:13px;margin-bottom:6px}
+@media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important}}
+
+label{display:block;font-weight:600;font-size:14px}input{width:100%;padding:9px;border:2px solid var(--b);border-radius:8px;background:var(--c);color:var(--t);font-size:15px;margin:3px 0 8px}
+.lk{opacity:.55}.ck{list-style:none;padding:0;margin:6px 0;font-size:14px}.ck li{padding:3px 0}.ck .g{color:var(--ok)}.ck .r{color:var(--bad)}.ck small{display:block;color:var(--m);margin-left:24px}
+.bg{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0}.bg span{background:var(--v);border:1px solid #f59e0b;border-radius:20px;padding:3px 10px;font-size:13px}
+.pop{animation:pp .6s ease}@keyframes pp{0%{transform:scale(.6);opacity:0}60%{transform:scale(1.06)}100%{transform:scale(1);opacity:1}}
+.bar{height:10px;background:var(--b);border-radius:6px;overflow:hidden}.bar i{display:block;height:100%;background:var(--ok);width:0;transition:width .4s}
+.win{text-align:center;border:3px solid #f59e0b;background:var(--v)}nav button.dsn{margin-left:auto}
+@media(prefers-reduced-motion:reduce){.pop{animation:none}}
+.yes{color:var(--ok);font-weight:700}.hid{color:var(--bad);text-decoration:line-through}.am .msg{margin-top:0}ol.al{padding-left:20px;margin:6px 0}ol.al li{margin:3px 0}
+</style>
+</head>
+<body>
+<header>
+<h1>Table Management, ALTER TABLE & VIEW</h1>
+<p>Basis Data · Oracle Database · CREATE, ALTER, INSERT, SELECT + JOIN, VIEW &amp; Controlling User Access</p>
+<nav><button data-t="teori" class="on">📘 Teori</button><button data-t="sim">🎬 Simulasi</button><button data-t="lab">🔬 Lab</button><button data-t="latihan">🎯 Latihan</button><button data-t="view">👁️ View</button><button data-t="dosen" class="dsn">🔐 Dosen</button></nav>
+</header>
+<main>
+
+<div id="teori">
+<div class="toc"><a href="#s1">1 Konsep</a><a href="#s2">2 Rancangan</a><a href="#s3">3 Constraint</a><a href="#s4">4 CREATE</a><a href="#s5">5 ALTER</a><a href="#s6">6 INSERT</a><a href="#s7">7 SELECT & JOIN</a><a href="#s8">8 Jebakan</a></div>
+<section><h2>🎯 Tujuan</h2><p>Mahasiswa mampu membuat, mengubah, mengisi, dan menampilkan data tabel pada Oracle Database. <b>Table management</b> adalah proses pembuatan, pengelolaan, dan pemeliharaan tabel agar data tersimpan baik dan efisien diakses.</p></section>
+
+<section id="s1"><h2>1. Konsep dasar tabel</h2>
+<div class="sc"><table><tr><th>Istilah</th><th>Arti</th></tr>
+<tr><td>Tabel</td><td>Objek database untuk menyimpan data dalam baris dan kolom.</td></tr>
+<tr><td>Kolom (column)</td><td>Atribut yang menentukan jenis data yang boleh disimpan.</td></tr>
+<tr><td>Baris (row)</td><td>Satu entitas atau record dalam tabel.</td></tr>
+<tr><td>Primary key</td><td>Kolom yang mengidentifikasi setiap baris secara unik.</td></tr>
+<tr><td>Foreign key</td><td>Kolom yang merujuk ke tabel lain untuk membuat relasi.</td></tr></table></div></section>
+
+<section id="s2"><h2>2. Rancangan tabel: perpustakaan kampus</h2>
+<div class="erd"><div><b>BUKU</b><span>* id_buku</span><span>judul_buku</span><span>tahun_terbit</span><span>pengarang</span><span>penerbit</span></div>
+<div><b>ANGGOTA</b><span>* id_anggota</span><span>nama</span><span>alamat</span><span>tgl_lahir</span><span>jkel</span><span>hp</span></div>
+<div><b>PEMINJAM</b><span>* kode_pinjam</span><span># id_anggota</span><span># id_buku</span><span>tgl_pinjam</span><span>tgl_kembali</span></div></div>
+<p><code>*</code> primary key, <code>#</code> foreign key.</p>
+<div class="box"><b>Analogi:</b> BUKU dan ANGGOTA adalah daftar induk. PEMINJAM adalah buku catatan yang mencatat <i>siapa</i> meminjam <i>buku apa</i>.</div></section>
+
+<section id="s3"><h2>3. Constraint</h2>
+<p>Constraint mengikat kolom antar tabel dan melindungi data agar tidak terhapus selama masih berelasi dengan tabel lain.</p>
+<div class="sc"><table><tr><th>Constraint</th><th>Fungsi</th></tr>
+<tr><td>NOT NULL</td><td>Kolom tidak boleh kosong</td></tr><tr><td>UNIQUE</td><td>Nilai harus berbeda dari baris lain</td></tr>
+<tr><td>PRIMARY KEY</td><td>Menandai primary key tabel</td></tr><tr><td>FOREIGN KEY</td><td>Merelasikan tabel dengan tabel lain</td></tr>
+<tr><td>CHECK</td><td>Memeriksa kondisi pada nilai kolom</td></tr></table></div></section>
+
+<section id="s4"><h2>4. CREATE TABLE</h2>
+<p>Buat tabel induk dulu (BUKU, ANGGOTA), baru PEMINJAM, karena foreign key harus merujuk tabel yang sudah ada.</p>
+<h3>Tabel buku: tahun terbit tidak boleh di bawah 2015</h3>
+<pre>CREATE TABLE buku (
+  id_buku VARCHAR2(10) PRIMARY KEY,
+  judul_buku VARCHAR2(30),
+  tahun_terbit NUMBER(4) CHECK (tahun_terbit >= 2015),
+  pengarang VARCHAR2(25),
+  penerbit VARCHAR2(25));</pre>
+<h3>Tabel anggota: jkel hanya L atau P, hp harus UNIQUE</h3>
+<pre>CREATE TABLE anggota (
+  id_anggota VARCHAR2(10) PRIMARY KEY,
+  nama VARCHAR2(25),
+  alamat VARCHAR2(25),
+  tgl_lahir DATE,
+  jkel CHAR(1) CHECK (jkel IN ('L','P')),
+  hp NUMBER(12) UNIQUE);</pre>
+<h3>Tabel peminjam: dua foreign key</h3>
+<pre>CREATE TABLE peminjam (
+  kode_pinjam NUMBER(12) PRIMARY KEY,
+  id_anggota VARCHAR2(10) REFERENCES anggota (id_anggota),
+  id_buku VARCHAR2(10) REFERENCES buku (id_buku),
+  tgl_pinjam DATE,
+  tgl_kembali DATE);</pre></section>
+
+<section id="s5"><h2>5. ALTER TABLE: mengubah struktur</h2>
+<p>Pakai <code>ALTER TABLE</code> bila struktur tabel perlu diubah tanpa menghapus dan membuat ulang tabelnya.</p>
+<div class="sc"><table><tr><th>Tujuan</th><th>Sintaks</th></tr>
+<tr><td>Menambah kolom</td><td><code>ALTER TABLE t ADD kolom tipe(size);</code></td></tr>
+<tr><td>Mengubah kolom</td><td><code>ALTER TABLE t MODIFY kolom tipe(size);</code></td></tr>
+<tr><td>Menghapus kolom</td><td><code>ALTER TABLE t DROP COLUMN kolom;</code></td></tr>
+<tr><td>Mengubah nama kolom</td><td><code>ALTER TABLE t RENAME COLUMN lama TO baru;</code></td></tr></table></div>
+<div class="box"><b>Ingat:</b> ALTER TABLE adalah perintah DDL. Perubahannya langsung permanen dan tidak bisa di-ROLLBACK.</div>
+<h3>ADD dan MODIFY</h3>
+<pre>ALTER TABLE buku ADD harga NUMBER(8);
+ALTER TABLE buku ADD (kategori VARCHAR2(20), halaman NUMBER(4));
+ALTER TABLE anggota MODIFY alamat VARCHAR2(50);</pre>
+<p>Kolom baru bernilai NULL pada baris yang sudah ada. Memperbesar ukuran selalu aman; memperkecil ukuran atau mengganti tipe hanya bisa jika data yang ada masih sesuai.</p>
+<h3>DROP dan RENAME</h3>
+<pre>ALTER TABLE buku DROP COLUMN halaman;
+ALTER TABLE buku DROP (harga, kategori);
+ALTER TABLE anggota RENAME COLUMN hp TO no_hp;</pre>
+<p>Kolom beserta seluruh datanya terhapus permanen. Primary key atau kolom yang dirujuk foreign key tidak bisa dihapus begitu saja. Setelah rename, query harus memakai nama baru.</p>
+<h3>Constraint dan cek struktur</h3>
+<pre>ALTER TABLE buku ADD CONSTRAINT ck_tahun CHECK (tahun_terbit >= 2015);
+ALTER TABLE buku DROP CONSTRAINT ck_tahun;
+DESC buku;
+SELECT constraint_name, constraint_type FROM user_constraints WHERE table_name = 'BUKU';
+ALTER TABLE buku RENAME TO tb_buku;</pre>
+<p>Beri nama pada constraint agar mudah diubah atau dihapus. Nama tabel di <code>user_constraints</code> ditulis huruf kapital.</p></section>
+
+<section id="s6"><h2>6. INSERT INTO: mengisi data</h2>
+<pre>INSERT INTO buku VALUES ('BK-01', 'GHOST IN THE WIRELESS', 2020, 'KEVIN MITNICK', 'GRAMEDIA');
+INSERT INTO anggota VALUES ('AG-01', 'FIRMAN', 'THEHOK', DATE '2002-12-06', 'L', 081366833567);
+INSERT INTO peminjam VALUES (11, 'AG-01', 'BK-01', DATE '2023-01-11', DATE '2023-01-13');</pre>
+<p>Isi tabel buku dan anggota lebih dulu. Kolom HP bertipe NUMBER, jadi angka 0 di depan tidak tersimpan.</p></section>
+
+<section id="s7"><h2>7. SELECT dan JOIN</h2>
+<h3>CROSS JOIN: setiap baris dipasangkan dengan setiap baris</h3>
+<pre>SELECT judul_buku, tgl_pinjam, tgl_kembali FROM buku CROSS JOIN peminjam;</pre>
+<p>2 buku × 2 peminjaman = 4 baris, jadi belum menunjukkan buku mana yang benar-benar dipinjam.</p>
+<h3>JOIN dua tabel</h3>
+<pre>SELECT b.id_buku, b.judul_buku, p.kode_pinjam, p.tgl_pinjam
+FROM buku b JOIN peminjam p ON b.id_buku = p.id_buku;</pre>
+<h3>JOIN tiga tabel: dua kondisi join</h3>
+<pre>SELECT b.pengarang, b.judul_buku, p.tgl_pinjam, m.nama, m.alamat
+FROM buku b, peminjam p, anggota m
+WHERE b.id_buku = p.id_buku AND p.id_anggota = m.id_anggota;</pre>
+<p>Tanpa kondisi kedua, hasilnya menjadi perkalian dengan tabel anggota.</p></section>
+
+<section id="s8"><h2>8. Jebakan umum</h2>
+<p>• Membuat PEMINJAM sebelum BUKU dan ANGGOTA → error karena tabel rujukan belum ada.<br>• Memasukkan peminjaman dengan id_anggota yang belum ada → <i>parent key not found</i>.<br>• Mengecilkan ukuran kolom yang datanya lebih panjang → error.<br>• Menganggap DROP COLUMN bisa di-ROLLBACK → tidak bisa.<br>• Lupa memakai nama kolom baru setelah RENAME.</p></section>
+</div>
+
+<div id="sim" class="hide">
+<div class="toc" id="eps"></div>
+<div class="story" id="st"></div>
+<div id="sp"></div>
+<div class="box" id="tp"></div>
+</div>
+
+
+<div id="view" class="hide">
+<div class="toc"><a href="#v1">1 Definisi</a><a href="#v2">2 Sintaks</a><a href="#v3">3 Contoh dasar</a><a href="#v4">4 View + JOIN</a><a href="#v5">5 Skema HR</a><a href="#v6">6 Controlling access</a><a href="#v7">7 Kolom &amp; baris</a><a href="#v8">8 CHECK &amp; READ ONLY</a><a href="#v9">9 Jebakan</a><a href="#vsim">🎬 Simulasi</a></div>
+<section><h2>🎯 Tujuan</h2><p>Mahasiswa mampu menjelaskan konsep <b>view</b>, membuatnya dengan <code>CREATE VIEW</code>, dan memakainya untuk <b>membatasi akses user</b> (controlling user access) pada tabel BUKU, ANGGOTA, dan PEMINJAM dari perpustakaan kampus.</p></section>
+
+<section id="v1"><h2>1. Definisi dan fungsi VIEW</h2>
+<p>View adalah objek database yang secara logika mewakili <b>sub himpunan data</b> dari satu atau lebih tabel. Disebut <b>tabel virtual</b>: yang tersimpan hanya definisi query <code>SELECT</code>-nya, bukan salinan datanya. Setiap view dipanggil, query dijalankan ulang, jadi isinya selalu mengikuti data terbaru di tabel asal.</p>
+<div class="box"><b>Analogi:</b> tabel adalah gudang buku, view adalah jendela etalase. Pengunjung hanya melihat apa yang dipajang, padahal isi gudang lebih banyak.</div>
+<div class="sc"><table><tr><th>Fungsi</th><th>Contoh pada perpustakaan</th></tr>
+<tr><td>Membatasi akses database</td><td>Staf hanya melihat id, nama, jkel anggota; alamat dan HP disembunyikan.</td></tr>
+<tr><td>Membuat query kompleks jadi mudah</td><td>JOIN buku + peminjam + anggota ditulis sekali di dalam view, lalu cukup <code>SELECT * FROM v_pinjam_detail</code>.</td></tr>
+<tr><td>Independensi data</td><td>Aplikasi memakai nama view; struktur tabel boleh berubah selama view diperbarui.</td></tr>
+<tr><td>Tampilan berbeda dari data yang sama</td><td>Satu tabel BUKU bisa punya view untuk staf, untuk dosen, dan untuk laporan.</td></tr></table></div></section>
+
+<section id="v2"><h2>2. Sintaks CREATE VIEW</h2>
+<pre>CREATE [OR REPLACE] VIEW nama_view [(alias1, alias2, ...)]
+AS subquery
+[WITH CHECK OPTION [CONSTRAINT nama_constraint]]
+[WITH READ ONLY [CONSTRAINT nama_constraint]];
+
+DROP VIEW nama_view;</pre>
+<div class="sc"><table><tr><th>Bagian</th><th>Arti</th></tr>
+<tr><td>OR REPLACE</td><td>Mengganti definisi view yang sudah ada tanpa menghapusnya dulu (hak akses user tetap).</td></tr>
+<tr><td>alias</td><td>Nama lain untuk kolom view.</td></tr>
+<tr><td>subquery</td><td>Perintah SELECT lengkap yang menentukan isi view.</td></tr>
+<tr><td>WITH CHECK OPTION</td><td>INSERT/UPDATE lewat view hanya boleh pada baris yang memenuhi WHERE view.</td></tr>
+<tr><td>WITH READ ONLY</td><td>View tidak menerima operasi DML sama sekali.</td></tr>
+<tr><td>DROP VIEW</td><td>Menghapus definisi view. Data di tabel asal tidak ikut terhapus.</td></tr></table></div></section>
+
+<section id="v3"><h2>3. Contoh dasar</h2>
+<p>View yang hanya menampilkan tiga kolom dari tabel BUKU:</p>
+<pre>CREATE VIEW v_buku AS
+SELECT id_buku, judul_buku, pengarang FROM buku;
+-- View v_buku created.
+DESC v_buku;
+SELECT * FROM v_buku;</pre>
+<p>View dipanggil persis seperti tabel. Kolom <code>tahun_terbit</code> dan <code>penerbit</code> tidak ikut, jadi pemakai view tidak bisa melihatnya.</p></section>
+
+<section id="v4"><h2>4. View untuk menyederhanakan JOIN</h2>
+<p>Menampilkan siapa meminjam buku apa, tanpa menulis JOIN tiga tabel setiap saat:</p>
+<pre>CREATE OR REPLACE VIEW v_pinjam_detail (kode, peminjam, judul, tgl_pinjam) AS
+SELECT p.kode_pinjam, m.nama, b.judul_buku, p.tgl_pinjam
+FROM peminjam p
+JOIN anggota m ON p.id_anggota = m.id_anggota
+JOIN buku b ON p.id_buku = b.id_buku;
+
+SELECT * FROM v_pinjam_detail WHERE peminjam = 'FIRMAN';</pre>
+<p>Alias di dalam tanda kurung menjadi nama kolom view, sehingga hasilnya lebih mudah dibaca.</p></section>
+
+<section id="v5"><h2>5. Contoh dari skema HR (materi referensi)</h2>
+<p>Pada skema HR, tabel <code>employees</code> memuat kolom <code>salary</code> yang rahasia. View berikut tidak menyertakan kolom itu:</p>
+<pre>CREATE OR REPLACE VIEW view_data_staff AS
+SELECT employee_id, first_name, last_name, job_id, phone_number, department_id
+FROM employees;
+
+CREATE OR REPLACE VIEW view_department AS
+SELECT e.employee_id, e.first_name || ' ' || e.last_name AS full_name, d.department_name
+FROM employees e JOIN departments d ON e.department_id = d.department_id;
+
+SELECT * FROM view_department WHERE department_name = 'IT';</pre>
+<p>Dua fungsi sekaligus: <code>view_data_staff</code> membatasi kolom (keamanan), <code>view_department</code> menyederhanakan JOIN. Konsep yang sama dipakai pada perpustakaan di bawah.</p></section>
+
+<section id="v6"><h2>6. View untuk Controlling User Access</h2>
+<div class="story"><b>Kasus:</b> Perpustakaan kampus mempekerjakan staf administrasi (user <code>admin_staff</code>). Tabel ANGGOTA menyimpan <b>alamat</b> dan <b>nomor HP</b> yang bersifat pribadi. Staf hanya perlu id, nama, dan jenis kelamin. Jika staf diberi akses langsung ke tabel, <code>SELECT * FROM anggota</code> akan membuka semua kolom itu.</div>
+<div class="sc"><table><tr><th>Istilah</th><th>Arti</th><th>Contoh</th></tr>
+<tr><td>User</td><td>Akun yang dibuat DBA</td><td><code>CREATE USER</code></td></tr>
+<tr><td>System privilege</td><td>Hak melakukan tindakan di database</td><td><code>CREATE SESSION</code> (login)</td></tr>
+<tr><td>Object privilege</td><td>Hak atas objek tertentu</td><td><code>SELECT ON v_anggota_public</code></td></tr>
+<tr><td>View sebagai security layer</td><td>Lapisan yang hanya menampilkan kolom/baris yang boleh dilihat</td><td><code>v_anggota_public</code></td></tr></table></div>
+<h3>Alur lengkap (dijalankan pemilik skema PERPUS)</h3>
+<pre>-- 1. Buat user
+CREATE USER admin_staff IDENTIFIED BY admin123;
+-- 2. Hak login
+GRANT CREATE SESSION TO admin_staff;
+-- 3. View pengaman: tanpa alamat dan hp
+CREATE OR REPLACE VIEW perpus.v_anggota_public AS
+SELECT id_anggota, nama, jkel FROM perpus.anggota;
+-- 4. Beri hak baca pada VIEW, bukan pada tabel
+GRANT SELECT ON perpus.v_anggota_public TO admin_staff;
+-- 5. Staf login lalu mengakses lewat view
+CONNECT admin_staff/admin123;
+SELECT * FROM perpus.v_anggota_public;
+-- 6. Cabut hak bila kebijakan berubah
+REVOKE SELECT ON perpus.v_anggota_public FROM admin_staff;</pre>
+<div class="sc"><table><tr><th>Query oleh admin_staff</th><th>Hasil</th></tr>
+<tr><td><code>SELECT * FROM perpus.v_anggota_public;</code></td><td>Berhasil, hanya 3 kolom</td></tr>
+<tr><td><code>SELECT * FROM perpus.anggota;</code></td><td>ORA-00942: table or view does not exist</td></tr>
+<tr><td><code>SELECT hp FROM perpus.v_anggota_public;</code></td><td>ORA-00904: invalid identifier</td></tr>
+<tr><td><code>INSERT INTO perpus.v_anggota_public ...</code></td><td>ORA-01031: insufficient privileges</td></tr></table></div>
+<div class="box"><b>Inti:</b> berikan GRANT pada <b>view</b>, jangan pada tabel. Staf bisa membaca data lewat view yang menyaring, tetapi tidak tahu dan tidak bisa menyentuh tabel aslinya.</div></section>
+
+<section id="v7"><h2>7. Membatasi kolom dan membatasi baris</h2>
+<div class="sc"><table><tr><th>Tujuan</th><th>Caranya</th></tr><tr><td>Membatasi kolom</td><td>Tulis hanya kolom yang boleh dilihat pada SELECT</td></tr><tr><td>Membatasi baris</td><td>Tambahkan WHERE pada subquery view</td></tr></table></div>
+<pre>-- kolom dibatasi
+CREATE OR REPLACE VIEW v_anggota_public AS
+SELECT id_anggota, nama, jkel FROM anggota;
+
+-- baris dibatasi: hanya buku penerbit GRAMEDIA
+CREATE OR REPLACE VIEW v_buku_gramedia AS
+SELECT id_buku, judul_buku, tahun_terbit FROM buku
+WHERE penerbit = 'GRAMEDIA';</pre>
+<p>Keduanya bisa digabung: SELECT beberapa kolom saja <i>dan</i> WHERE untuk menyaring baris.</p></section>
+
+<section id="v8"><h2>8. WITH CHECK OPTION dan WITH READ ONLY</h2>
+<pre>CREATE OR REPLACE VIEW v_anggota_pria AS
+SELECT id_anggota, nama, jkel FROM anggota
+WHERE jkel = 'L' WITH CHECK OPTION;
+
+CREATE OR REPLACE VIEW v_anggota_baca AS
+SELECT id_anggota, nama FROM anggota WITH READ ONLY;</pre>
+<div class="sc"><table><tr><th>Perintah</th><th>Hasil</th></tr>
+<tr><td><code>INSERT INTO v_anggota_pria VALUES ('AG-07','BUDI','L');</code></td><td>Berhasil (memenuhi WHERE)</td></tr>
+<tr><td><code>INSERT INTO v_anggota_pria VALUES ('AG-08','DEWI','P');</code></td><td>ORA-01402: view WITH CHECK OPTION where-clause violation</td></tr>
+<tr><td><code>INSERT INTO v_anggota_baca VALUES ('AG-09','CAHYO');</code></td><td>ORA-42399: cannot perform a DML operation on a read-only view</td></tr></table></div>
+<p>Tanpa CHECK OPTION, baris yang tidak memenuhi WHERE tetap bisa masuk ke tabel meski tidak tampil lagi di view. Untuk user yang cukup membaca, gunakan WITH READ ONLY.</p></section>
+
+<section id="v9"><h2>9. Jebakan umum</h2>
+<p>• Menganggap view menyimpan data: view hanya menyimpan query.<br>• Memberi <code>GRANT SELECT</code> pada tabel asal sehingga view tidak berguna sebagai pengaman.<br>• Lupa <code>GRANT CREATE SESSION</code>: user ada tetapi tidak bisa login (ORA-01045).<br>• User lain lupa memakai awalan pemilik: tulis <code>perpus.v_anggota_public</code>.<br>• Kurang koma di daftar kolom, misalnya <code>job_id department_id</code>: kolom <code>job_id</code> malah diberi alias <code>department_id</code> dan kolom aslinya hilang.<br>• Mengira <code>DROP VIEW</code> menghapus data tabel: tidak, hanya definisinya.<br>• Nama user pada <code>CREATE USER</code> dan <code>GRANT</code> harus sama persis.</p></section>
+
+<section id="vsim"><h2>🎬 Simulasi: View dan Controlling User Access</h2>
+<p style="margin:0 0 6px;color:var(--m);font-size:13px">Pilih episode, baca skenario, lalu klik Jalankan. Skrip boleh diubah. Kamu masuk sebagai <b>PERPUS</b> (pemilik skema, password <code>perpus123</code>). Pindah user dengan <code>CONNECT nama/password;</code>. Peta akses di atas kotak SQL menunjukkan siapa boleh apa.</p>
+<div class="toc" id="veps"></div><div class="story" id="vst"></div><div id="vp"></div><div class="box" id="vtp"></div></section>
+</div>
+
+<div id="lab" class="hide"><section><h2>🔬 Lab bebas</h2>
+<p style="margin:0 0 6px;color:var(--m);font-size:13px">Tulis perintah SQL (boleh beberapa, dipisah titik koma). Tabel buku, anggota, dan peminjam sudah terisi. Klik Reset untuk mengembalikan.</p><div id="lp"></div></section></div>
+
+<div id="latihan" class="hide">
+<div id="gate" class="card"><h3 style="margin-top:0">📝 Isi data dirimu dulu</h3><p style="margin:0 0 8px;font-size:14px">Data ini tampil pada lencanamu. Isi dengan benar, lalu mulai mengerjakan.</p>
+<label>Nama lengkap<input id="gn" autocomplete="name"></label><label>NIM<input id="gi" autocomplete="off"></label><label>Kelas<input id="gk" placeholder="contoh: SI-3A" autocomplete="off"></label>
+<div id="ge" class="msg bad hide"></div><button class="pri" id="gb">Mulai mengerjakan ▶</button></div>
+<div id="work" class="hide">
+<div class="card"><b id="wid"></b> <button class="sec" id="wch" style="float:right;margin:0">Ganti data</button><div class="bar" style="margin-top:8px"><i id="pb"></i></div><div id="pt" style="font-size:13px;color:var(--m)"></div><div class="bg" id="bgs"></div></div>
+<div class="story"><b>Ceritanya:</b> Hotel Melati masih mencatat tamu di buku kertas. Kamu diminta membuat databasenya: tabel <b>KAMAR</b>, <b>PELANGGAN</b>, dan <b>INAP</b> (catatan siapa menginap di kamar mana). Kerjakan berurutan; misi berikutnya terbuka setelah misi sebelumnya benar.</div>
+<div class="erd"><div><b>KAMAR</b><span>* id_kamar</span><span>nomor_kamar</span><span>jenis_kamar</span><span>tarif_kamar</span></div>
+<div><b>PELANGGAN</b><span>* id_pelanggan</span><span>nama_pelanggan</span><span>nomor_ktp</span><span>alamat</span><span>telepon</span><span>jenis_kelamin</span></div>
+<div><b>INAP</b><span>* id_inap</span><span># id_kamar</span><span># id_pelanggan</span><span>tanggal_checkin</span><span>tanggal_checkout</span></div></div>
+<p style="font-size:13px;margin:2px 0">* kunci utama (primary key), # kunci tamu (foreign key). Satu kamar atau satu pelanggan bisa muncul berkali-kali di INAP.</p>
+<details><summary>📌 Panduan tipe data & format INSERT</summary>
+<div class="sc"><table><tr><th>Isi kolom</th><th>Tipe yang cocok</th></tr><tr><td>id (kode)</td><td>VARCHAR2(10)</td></tr><tr><td>nama, alamat, jenis kamar</td><td>VARCHAR2(n)</td></tr><tr><td>nomor KTP, telepon, nomor kamar</td><td>VARCHAR2(n), agar angka 0 di depan tidak hilang</td></tr><tr><td>jenis_kelamin</td><td>CHAR(1)</td></tr><tr><td>tarif</td><td>NUMBER(n)</td></tr><tr><td>tanggal</td><td>DATE</td></tr></table></div>
+<pre>INSERT INTO nama_tabel VALUES ('teks', 123, DATE '2025-01-31');</pre>
+<p style="margin:0;font-size:13px">Teks memakai petik tunggal, angka tanpa petik, tanggal memakai <code>DATE 'tahun-bulan-tanggal'</code>. Urutan nilai sama dengan urutan kolom.</p></details>
+<h3>👀 Pratinjau database kamu</h3><canvas id="lcv" width="1520" height="680"></canvas>
+<div id="qs"></div><div id="fin"></div></div></div>
+<div id="dosen" class="hide"><div class="card" id="dl"><h3 style="margin-top:0">🔐 Login Dosen</h3><p style="margin:0 0 8px;font-size:14px">Halaman khusus dosen untuk melihat seluruh kunci jawaban latihan.</p>
+<label>Username<input id="du" autocomplete="username" autocapitalize="off"></label><label>Password<input id="dp" type="password" autocomplete="current-password"></label>
+<div id="de" class="msg bad hide"></div><button class="pri" id="db">Masuk</button></div><div id="dk" class="hide"></div></div>
+</main>
+<footer><b>Aplikasi oleh dosen pengampu Lazuardi Yudha Pradana, S.Kom., M.Kom.</b>Simulator memakai mesin SQL mini di browser, bukan Oracle sungguhan. Mendukung CREATE TABLE, ALTER TABLE (ADD, MODIFY, DROP, RENAME, CONSTRAINT), INSERT, DESC, SELECT dengan JOIN dan WHERE sederhana. Halaman View menambahkan CREATE/DROP VIEW, CREATE USER, GRANT, REVOKE, dan CONNECT.</footer>
+
+<script>
+const $=s=>document.querySelector(s);
+const MON='JAN FEB MAR APR MAY JUN JUL AUG SEP OCT NOV DEC'.split(' '),RX=/^(\w+?)(?:\((\d+)(?:,\d+)?\))?$/;
+const TOL=[],pd=x=>String(x).padStart(2,'0'),
+fixT=s=>{const o=s.replace(/\s/g,'').toUpperCase(),n=o.replace(/^VARCHAR(?!2)/,'VARCHAR2').replace(/^(INT|INTEGER)$/,'NUMBER');if(n!=o)TOL.push(o.split('(')[0]+' diterima sebagai '+n.split('(')[0]+' (nama resmi di Oracle).');return n},
+dfix=s=>{let m;if(m=s.match(/^(\d{4})[-\/](\d\d?)[-\/](\d\d?)$/))return pd(m[3])+'-'+MON[m[2]-1]+'-'+m[1].slice(2);if(m=s.match(/^(\d\d?)[-\/](\d\d?)[-\/](\d{4})$/))return pd(m[1])+'-'+MON[m[2]-1]+'-'+m[3].slice(2);if(/^\d\d?-[A-Za-z]{3}-\d{2,4}$/.test(s)){const p=s.split('-');return pd(p[0])+'-'+p[1].toUpperCase()+'-'+p[2].slice(-2)}throw'ORA-01861: literal does not match format string'};
+let S,UID=0,CN=0;
+const esc=s=>String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;');
+const cname=()=>'SYS_C00'+(1000+ ++CN);
+function split(s,sep){let d=0,q=0,o=[],c='';for(const ch of s){if(ch=="'")q=!q;if(!q){if(ch=='(')d++;if(ch==')')d--;if(ch==sep&&!d){o.push(c.trim());c='';continue}}c+=ch}if(c.trim())o.push(c.trim());return o}
+const OWN='PERPUS';
+const newS=cv=>({T:{},ord:[],V:{},cv,pulse:0,VW:{},U:{},cur:OWN});
+const getT=n=>{const t=S.T[n.toUpperCase()];if(!t)throw'ORA-00942: table or view does not exist';return t};
+const getC=(t,n)=>{const c=t.cols.find(c=>c.n==n.toUpperCase());if(!c)throw`ORA-00904: "${n.toUpperCase()}": invalid identifier`;return c};
+const isPK=(t,c)=>t.cons.some(k=>k.k=='P'&&k.c==c.id);
+const refd=c=>Object.values(S.T).some(u=>u.cons.some(f=>f.k=='R'&&f.ref[1]==c.id));
+
+function pc(def){
+ const m=def.match(/^(\w+)\s+(\w+(?:\s*\(\s*\d+(?:\s*,\s*\d+)?\s*\))?)\s*([\s\S]*)$/);if(!m)throw'ORA-00907: missing right parenthesis';
+ let r=m[3],x;const cn=(r.match(/CONSTRAINT\s+(\w+)/i)||[])[1],c={id:++UID,n:m[1].toUpperCase(),t:fixT(m[2])},cons=[];
+ if(!/^(VARCHAR2|CHAR|NUMBER|DATE)(\(\d+(,\d+)?\))?$/.test(c.t))throw'ORA-00902: invalid datatype';
+ if(/NOT\s+NULL/i.test(r))c.nn=1;
+ if(x=r.match(/REFERENCES\s+(\w+)\s*(?:\(\s*(\w+)\s*\))?/i)){r=r.replace(x[0],'');cons.push({k:'R',c:c.id,rt:x[1],rc:x[2],n:cn})}
+ if(x=r.match(/(?:CONSTRAINT\s+(\w+)\s+)?CHECK\s*\(([\s\S]*)\)/i))cons.push({k:'C',c:c.id,n:x[1],x:x[2]});
+ if(/PRIMARY\s+KEY/i.test(r))cons.push({k:'P',c:c.id,n:cn});
+ if(/\bUNIQUE\b/i.test(r))cons.push({k:'U',c:c.id,n:cn});
+ return{c,cons}}
+function addCons(t,k){k.n=(k.n||cname()).toUpperCase();
+ if(k.k=='R'){const rt=getT(k.rt),rc=k.rc?getC(rt,k.rc):rt.cols.find(c=>isPK(rt,c));if(!rc)throw'ORA-02270: no matching unique or primary key for this column-list';const c0=t.cols.find(c=>c.id==k.c),fm=x=>x.startsWith('NUMBER')?1:x.startsWith('DATE')?2:3;if(c0&&fm(c0.t)!=fm(rc.t))throw'ORA-02267: column type incompatible with referenced column type';k.ref=[rt.n,rc.id]}
+ t.cons.push(k)}
+function ckOk(t,x,row){let nul=0;
+ let js=x.replace(/(\w+)\s+IN\s*\(([^)]*)\)/gi,'[$2].includes($1)').replace(/<>/g,'!=').replace(/([^<>!=])=(?!=)/g,'$1==').replace(/\bAND\b/gi,'&&').replace(/\bOR\b/gi,'||');
+ t.cols.forEach(c=>{js=js.replace(new RegExp('\\b'+c.n+'\\b','gi'),()=>{if(row[c.id]==null)nul=1;return'r['+c.id+']'})});
+ if(nul)return true;try{return!!new Function('r','return '+js)(row)}catch(e){return true}}
+const lit=s=>{s=s.trim();let m;if(/^NULL$/i.test(s))return null;if(m=s.match(/^'(.*)'$/))return m[1];
+ if(m=s.match(/^DATE\s*'(\d{4})-(\d\d)-(\d\d)'$/i))return m[3]+'-'+MON[+m[2]-1]+'-'+m[1].slice(2);
+ if(m=s.match(/^TO_DATE\s*\(\s*'([^']*)'[\s\S]*\)$/i))return m[1];if(/^-?\d+(\.\d+)?$/.test(s))return+s;throw'ORA-00984: column not allowed here'};
+
+function create(q){const m=q.match(/^CREATE\s+TABLE\s+(\w+)\s*\(([\s\S]*)\)$/i);if(!m)throw'ORA-00922: missing or invalid option';
+ const n=m[1].toUpperCase();if(S.T[n])throw'ORA-00955: name is already used by an existing object';
+ const t={n,id:++UID,cols:[],cons:[],rows:[]};
+ const tc=[];split(m[2],',').forEach(d=>{if(/^(CONSTRAINT\s+\w+\s+)?(PRIMARY\s+KEY|UNIQUE|FOREIGN\s+KEY|CHECK)\b/i.test(d)){tc.push(d);return}const{c,cons}=pc(d);if(t.cols.some(x=>x.n==c.n))throw'ORA-00957: duplicate column name';t.cols.push(c);cons.forEach(k=>addCons(t,k))});
+ tc.forEach(d=>{const x=d.match(/^(?:CONSTRAINT\s+(\w+)\s+)?([\s\S]+)$/i);addCon(t,x[1]||cname(),x[2].trim())});
+ S.T[n]=t;S.ord.push(n);return'Table created.'}
+
+function insert(q){const m=q.match(/^INSERT\s+INTO\s+((?:\w+\.)?\w+)\s*(?:\(([^)]*)\))?\s*VALUES\s*\(([\s\S]*)\)$/i);if(!m)throw'ORA-00928: missing SELECT keyword';
+ const o=acc(m[1],'INSERT');if(o.q)return vins(o,m[2],m[3]);const t=o,cs=m[2]?split(m[2],',').map(n=>getC(t,n)):t.cols,vs=split(m[3],',').map(lit);
+ if(vs.length<cs.length)throw'ORA-00947: not enough values';if(vs.length>cs.length)throw'ORA-00913: too many values';
+ const row={};t.cols.forEach(c=>row[c.id]=null);cs.forEach((c,i)=>row[c.id]=vs[i]);
+ t.cols.forEach(c=>{const v=row[c.id];
+  if(v==null){if(c.nn||isPK(t,c))throw`ORA-01400: cannot insert NULL into ("${t.n}"."${c.n}")`;return}
+  const[,b,z]=c.t.match(RX);if(b=='DATE'){if(typeof v!='string')throw'ORA-00932: inconsistent datatypes: expected DATE got NUMBER';row[c.id]=dfix(v)}
+  if(b=='NUMBER'){if(typeof v!='number')throw'ORA-01722: invalid number';if(String(Math.abs(v)).replace(/\D/g,'').length>(z||99))throw'ORA-01438: value larger than specified precision allowed for this column'}
+  else if(b!='DATE'&&String(v).length>z)throw`ORA-12899: value too large for column "${t.n}"."${c.n}" (actual: ${String(v).length}, maximum: ${z})`});
+ t.cons.forEach(k=>{const v=row[k.c];
+  if((k.k=='P'||k.k=='U')&&v!=null&&t.rows.some(r=>r[k.c]===v))throw`ORA-00001: unique constraint (${k.n}) violated`;
+  if(k.k=='R'&&v!=null&&!S.T[k.ref[0]].rows.some(r=>r[k.ref[1]]===v))throw`ORA-02291: integrity constraint (${k.n}) violated - parent key not found`;
+  if(k.k=='C'&&!ckOk(t,k.x,row))throw`ORA-02290: check constraint (${k.n}) violated`});
+ t.rows.push(row);return'1 row inserted.'}
+
+function addCon(t,n,s){let m;n=n.toUpperCase();if(t.cons.some(k=>k.n==n))throw'ORA-02264: name already used by an existing constraint';
+ if(m=s.match(/^CHECK\s*\(([\s\S]*)\)$/i)){t.rows.forEach(r=>{if(!ckOk(t,m[1],r))throw`ORA-02293: cannot validate (${n}) - check constraint violated`});
+  const c=t.cols.find(c=>new RegExp('\\b'+c.n+'\\b','i').test(m[1]));if(!c)throw'ORA-00904: invalid identifier';t.cons.push({k:'C',n,c:c.id,x:m[1]})}
+ else if(m=s.match(/^(UNIQUE|PRIMARY\s+KEY)\s*\(\s*(\w+)\s*\)$/i)){const c=getC(t,m[2]),vs=t.rows.map(r=>r[c.id]),p=/PRIM/i.test(m[1]);
+  if(p&&vs.includes(null))throw`ORA-02296: cannot enable (${n}) - null values found`;
+  if(new Set(vs.filter(v=>v!=null)).size<vs.filter(v=>v!=null).length)throw`ORA-02299: cannot validate (${n}) - duplicate keys found`;
+  t.cons.push({k:p?'P':'U',n,c:c.id})}
+ else if(m=s.match(/^FOREIGN\s+KEY\s*\(\s*(\w+)\s*\)\s*REFERENCES\s+(\w+)\s*(?:\(\s*(\w+)\s*\))?$/i)){const c=getC(t,m[1]),k={k:'R',n,c:c.id,rt:m[2],rc:m[3]};addCons(t,k);
+  if(t.rows.some(r=>r[c.id]!=null&&!S.T[k.ref[0]].rows.some(p=>p[k.ref[1]]===r[c.id]))){t.cons.pop();throw`ORA-02298: cannot validate (${n}) - parent keys not found`}}
+ else throw'ORA-00905: missing keyword';return'Table altered.'}
+
+function alter(q){const m=q.match(/^ALTER\s+TABLE\s+(\w+)\s+([\s\S]+)$/i);if(!m)throw'ORA-00905: missing keyword';
+ const t=getT(m[1]),a=m[2].trim(),unp=s=>s.replace(/^\(([\s\S]*)\)$/,'$1');let x;
+ if(x=a.match(/^ADD\s+CONSTRAINT\s+(\w+)\s+([\s\S]+)$/i))return addCon(t,x[1],x[2].trim());
+ if(x=a.match(/^ADD\s+((?:PRIMARY\s+KEY|UNIQUE|FOREIGN\s+KEY|CHECK)\b[\s\S]*)$/i))return addCon(t,cname(),x[1].trim());
+ if(x=a.match(/^ADD\s+([\s\S]+)$/i)){const defs=split(unp(x[1].trim()),',').map(pc);
+  defs.forEach(({c})=>{if(t.cols.some(y=>y.n==c.n))throw'ORA-01430: column being added already exists in table';if(c.nn&&t.rows.length)throw'ORA-01758: table must be empty to add mandatory (NOT NULL) column'});
+  defs.forEach(({c,cons})=>{t.cols.push(c);t.rows.forEach(r=>r[c.id]=null);cons.forEach(k=>addCons(t,k))});return'Table altered.'}
+ if(x=a.match(/^MODIFY\s+([\s\S]+)$/i)){split(unp(x[1].trim()),',').forEach(d=>{const n=pc(d).c,c=getC(t,n.n),[,b0,z0]=c.t.match(RX),[,b1,z1]=n.t.match(RX),vals=t.rows.map(r=>r[c.id]).filter(v=>v!=null);
+   if(b0!=b1&&vals.length)throw'ORA-01439: column to be modified must be empty to change datatype';
+   if(z1&&z0&&+z1<+z0){if(b1=='NUMBER'){if(vals.length)throw'ORA-01440: column to be modified must be empty to decrease precision or scale'}else if(vals.some(v=>String(v).length>z1))throw'ORA-01441: cannot decrease column length because some value is too big'}
+   if(n.nn){if(vals.length<t.rows.length)throw`ORA-02296: cannot enable (${t.n}.${c.n}) - null values found`;c.nn=1}
+   c.t=n.t;c._f='mod'});return'Table altered.'}
+ if(x=a.match(/^DROP\s+CONSTRAINT\s+(\w+)$/i)){const i=t.cons.findIndex(k=>k.n==x[1].toUpperCase());if(i<0)throw'ORA-02443: Cannot drop constraint - nonexistent constraint';
+  const k=t.cons[i];if(k.k=='P'&&Object.values(S.T).some(u=>u.cons.some(f=>f.k=='R'&&f.ref[1]==k.c)))throw'ORA-02273: this unique/primary key is referenced by some foreign keys';t.cons.splice(i,1);return'Table altered.'}
+ if(x=a.match(/^DROP\s+(?:COLUMN\s+)?([\s\S]+)$/i)){const ns=split(unp(x[1].trim()),',').map(n=>getC(t,n));
+  if(ns.length>=t.cols.length)throw'ORA-12983: cannot drop all columns in a table';
+  ns.forEach(c=>{if(refd(c))throw'ORA-12992: cannot drop parent key column';if(isPK(t,c))throw'Simulator: kolom primary key tidak bisa dihapus begitu saja (DROP CONSTRAINT dulu).'});
+  ns.forEach(c=>{t.cols=t.cols.filter(y=>y!=c);t.cons=t.cons.filter(k=>k.c!=c.id);t.rows.forEach(r=>delete r[c.id])});return'Table altered.'}
+ if(x=a.match(/^RENAME\s+COLUMN\s+(\w+)\s+TO\s+(\w+)$/i)){const c=getC(t,x[1]);if(t.cols.some(y=>y.n==x[2].toUpperCase()))throw'ORA-00957: duplicate column name';c.n=x[2].toUpperCase();c._f='ren';return'Table altered.'}
+ if(x=a.match(/^RENAME\s+TO\s+(\w+)$/i)){const o=t.n,n=x[1].toUpperCase();if(S.T[n])throw'ORA-00955: name is already used by an existing object';
+  delete S.T[o];t.n=n;S.T[n]=t;S.ord[S.ord.indexOf(o)]=n;Object.values(S.T).forEach(u=>u.cons.forEach(k=>{if(k.ref&&k.ref[0]==o)k.ref[0]=n}));return'Table altered.'}
+ throw'ORA-01735: invalid ALTER TABLE option'}
+
+function sel(q){let m;
+ if(/FROM\s+user_constraints/i.test(q)){const tn=(q.match(/table_name\s*=\s*'(\w+)'/i)||[])[1],rows=[];
+  Object.values(S.T).filter(t=>!tn||t.n==tn.toUpperCase()).forEach(t=>t.cons.forEach(k=>rows.push([k.n,k.k])));return{h:['CONSTRAINT_NAME','CONSTRAINT_TYPE'],rows}}
+ m=q.match(/^SELECT\s+([\s\S]+?)\s+FROM\s+([\s\S]+?)(?:\s+WHERE\s+([\s\S]+))?$/i);if(!m)throw'ORA-00923: FROM keyword not found where expected';
+ const parts=m[2].split(/(\s+CROSS\s+JOIN\s+|\s+(?:INNER\s+)?JOIN\s+|\s*,\s*)/i),al={},ts=[],conds=[];let rows=[{}];
+ for(let i=0;i<parts.length;i+=2){const p=parts[i].match(/^((?:\w+\.)?\w+)(?:\s+(?!ON\b)(\w+))?(?:\s+ON\s+([\s\S]+))?$/i);if(!p)throw'ORA-00933: SQL command not properly ended';
+  const t=mt(acc(p[1],'SELECT')),a=(p[2]||t.n).toUpperCase();al[a]=t;ts.push([a,t]);rows=rows.flatMap(r=>t.rows.map(x=>({...r,[a]:x})));if(p[3])conds.push(...p[3].split(/\s+AND\s+/i))}
+ if(m[3])conds.push(...m[3].split(/\s+AND\s+/i));
+ const ref=s=>{s=s.trim();let x;if(x=s.match(/^'(.*)'$/))return()=>x[1];if(/^-?\d+(\.\d+)?$/.test(s))return()=>+s;
+  x=s.match(/^(?:(\w+)\.)?(\w+)$/);if(!x)throw'ORA-00936: missing expression';
+  const cands=x[1]?[[x[1].toUpperCase(),al[x[1].toUpperCase()]]]:ts;let f;
+  for(const[a,t]of cands){if(!t)throw`ORA-00904: "${x[1].toUpperCase()}": invalid identifier`;const c=t.cols.find(c=>c.n==x[2].toUpperCase());if(c){f=[a,c];break}}
+  if(!f)throw`ORA-00904: "${x[2].toUpperCase()}": invalid identifier`;const fn=r=>r[f[0]][f[1].id];fn.t=f[1].t;return fn};
+ conds.forEach(cd=>{const x=cd.match(/^(.+?)\s*(>=|<=|<>|!=|=|>|<)\s*(.+)$/);if(!x)throw'ORA-00920: invalid relational operator';const l=ref(x[1]),r=ref(x[3]),o=x[2];
+  rows=rows.filter(w=>{const a=l(w),b=r(w);if(a==null||b==null)return false;return o=='='?a===b:o=='>='?a>=b:o=='<='?a<=b:o=='>'?a>b:o=='<'?a<b:a!==b})});
+ let cols;if(m[1].trim()=='*')cols=ts.flatMap(([a,t])=>t.cols.map(c=>[c.n,r=>r[a][c.id],c.t]));
+ else cols=split(m[1],',').map(e=>{const x=e.match(/^(.+?)(?:\s+AS\s+(\w+))?$/i),cc=x[1].split('||');let f,ty='VARCHAR2(100)';if(cc.length>1){const fs=cc.map(ref);f=r=>fs.map(g=>g(r)).join('')}else{f=ref(x[1]);ty=f.t||ty}return[(x[2]||x[1].split('.').pop()).trim().toUpperCase(),f,ty]});
+ S.pulse=ts.length>1?1:0;
+ return{h:cols.map(c=>c[0]),ty:cols.map(c=>c[2]),rows:rows.map(r=>cols.map(c=>c[1](r)))}}
+
+function run1(q){q=q.trim();const w=(q.match(/^\w+/)||[''])[0].toUpperCase();
+ try{
+  if(S.cur!=OWN&&/^(CREATE|ALTER|DROP|GRANT|REVOKE)$/.test(w))throw'ORA-01031: insufficient privileges';
+  if(w=='CREATE')return{ok:1,msg:/^CREATE\s+(OR\s+REPLACE\s+)?VIEW\b/i.test(q)?cview(q):/^CREATE\s+USER\b/i.test(q)?cuser(q):create(q)};
+  if(/^(GRANT|REVOKE|CONN|CONNECT|SHOW)$/.test(w))return{ok:1,msg:acl(q,w)};
+  if(w=='DROP'&&/^DROP\s+VIEW\b/i.test(q)){const n=q.split(/\s+/)[2].toUpperCase().replace(/^PERPUS\./,'');if(!S.VW[n])throw'ORA-00942: table or view does not exist';delete S.VW[n];return{ok:1,msg:'View dropped.'}}
+  if(w=='ALTER')return{ok:1,msg:alter(q)};
+  if(w=='INSERT')return{ok:1,msg:insert(q)};
+  if(w=='DESC'||w=='DESCRIBE'){const t=mt(acc(q.replace(/^DESC(?:RIBE)?\s+/i,''),'SELECT'));return{ok:1,tb:{h:['Name','Null?','Type'],rows:t.cols.map(c=>[c.n,c.nn||isPK(t,c)?'NOT NULL':'',c.t])}}}
+  if(w=='SELECT'){const tb=sel(q);return{ok:1,tb,msg:tb.rows.length+' row'+(tb.rows.length==1?'':'s')+' selected.'}}
+  if(w=='DROP'){const m=q.match(/^DROP\s+TABLE\s+(\w+)/i);if(!m)throw'ORA-00905: missing keyword';const t=getT(m[1]);
+   if(Object.values(S.T).some(u=>u!=t&&u.cons.some(k=>k.ref&&k.ref[0]==t.n)))throw'ORA-02449: unique/primary keys in table referenced by foreign keys';
+   delete S.T[t.n];S.ord=S.ord.filter(n=>n!=t.n);return{ok:1,msg:'Table dropped.'}}
+  if(w=='COMMIT')return{ok:1,msg:'Commit complete.'};throw'ORA-00900: invalid SQL statement'
+ }catch(e){return{ok:0,msg:typeof e=='string'?e:'Error: '+e.message}}}
+/* ===== VIEW, user & privilege ===== */
+function acc(raw,pv){const m=raw.trim().match(/^(?:(\w+)\.)?(\w+)$/);if(!m)throw'ORA-00903: invalid table name';
+ const sc=(m[1]||'').toUpperCase(),n=m[2].toUpperCase(),x=S.T[n]||S.VW[n],no='ORA-00942: table or view does not exist';
+ if(S.cur==OWN){if((sc&&sc!=OWN)||!x)throw no;return x}
+ const g=(sc==OWN&&x&&S.U[S.cur].g[n])||[];if(!g.length)throw no;if(!g.includes(pv))throw'ORA-01031: insufficient privileges';return x}
+const mt=x=>x.q?mat(x):x;
+function mat(v){const c=S.cur;S.cur=OWN;try{const r=sel(v.q);return{n:v.n,cons:[],cols:r.h.map((h,i)=>({id:i,n:v.cols[i],t:r.ty[i]})),rows:r.rows.map(a=>Object.fromEntries(a.map((x,i)=>[i,x])))}}finally{S.cur=c}}
+function cview(q){const m=q.match(/^CREATE\s+(OR\s+REPLACE\s+)?VIEW\s+(?:(\w+)\.)?(\w+)\s*(?:\(([^)]*)\))?\s*AS\s+(SELECT[\s\S]+?)(?:\s+WITH\s+(READ\s+ONLY|CHECK\s+OPTION)(?:\s+CONSTRAINT\s+\w+)?)?$/i);
+ if(!m)throw'ORA-00922: missing or invalid option';const n=m[3].toUpperCase();
+ if(m[2]&&m[2].toUpperCase()!=OWN)throw'ORA-01031: insufficient privileges';
+ if(S.T[n]||(S.VW[n]&&!m[1]))throw'ORA-00955: name is already used by an existing object';
+ const sq=m[5].trim(),r=sel(sq),al=m[4]?split(m[4],',').map(s=>s.toUpperCase()):null;
+ if(al&&al.length!=r.h.length)throw'ORA-01730: invalid number of column names specified';
+ if(new Set(al||r.h).size<r.h.length)throw'ORA-00957: duplicate column name';
+ const mo=(m[6]||'').toUpperCase(),v={n,q:sq,cols:al||r.h,ro:/READ/.test(mo),chk:/CHECK/.test(mo),w:(sq.match(/\sWHERE\s+([\s\S]+)$/i)||[])[1]||''},
+ b=sq.match(/^SELECT\s+([\s\S]+?)\s+FROM\s+(?:\w+\.)?(\w+)\s*(?:WHERE[\s\S]*)?$/i);
+ if(b&&S.T[b[2].toUpperCase()]){const bt=S.T[b[2].toUpperCase()],it=b[1].trim()=='*'?bt.cols.map(c=>c.n):split(b[1],',').map(s=>s.trim());
+  if(it.every(s=>/^\w+(\s+AS\s+\w+)?$/i.test(s))){v.bt=bt.n;v.map=it.map(s=>s.split(/\s+AS\s+/i)[0].toUpperCase())}}
+ S.VW[n]=v;return'View created.'}
+function vins(v,cs,vs){if(v.ro)throw'ORA-42399: cannot perform a DML operation on a read-only view';
+ if(!v.bt)throw'ORA-01732: data manipulation operation not legal on this view';
+ const t=S.T[v.bt],ns=cs?split(cs,',').map(s=>s.toUpperCase()):v.cols,vl=split(vs,',');
+ if(vl.length<ns.length)throw'ORA-00947: not enough values';if(vl.length>ns.length)throw'ORA-00913: too many values';
+ const bc=ns.map(n=>{const i=v.cols.indexOf(n);if(i<0)throw`ORA-00904: "${n}": invalid identifier`;return v.map[i]}),row={};
+ bc.forEach((n,i)=>row[getC(t,n).id]=lit(vl[i]));
+ if(v.chk&&v.w&&(t.cols.some(c=>new RegExp('\\b'+c.n+'\\b','i').test(v.w)&&row[c.id]==null)||!ckOk(t,v.w,row)))throw'ORA-01402: view WITH CHECK OPTION where-clause violation';
+ const c0=S.cur;S.cur=OWN;try{return insert(`INSERT INTO ${t.n} (${bc.join(',')}) VALUES (${vs})`)}finally{S.cur=c0}}
+function cuser(q){const m=q.match(/^CREATE\s+USER\s+(\w+)\s+IDENTIFIED\s+BY\s+(\S+)$/i);if(!m)throw'ORA-00922: missing or invalid option';
+ const u=m[1].toUpperCase();if(u==OWN||S.U[u])throw`ORA-01920: user name '${u}' conflicts with another user or role name`;S.U[u]={pw:m[2],ses:0,g:{}};return'User created.'}
+function acl(q,w){let m;
+ if(w=='SHOW')return'USER is "'+S.cur+'"';
+ if(w[0]=='C'){m=q.match(/^CONN(?:ECT)?\s+(\w+)\s*\/\s*(\S+)$/i);if(!m)throw'SP2-0306: Invalid option.';
+  const u=m[1].toUpperCase(),d=u==OWN?{pw:'perpus123',ses:1}:S.U[u];
+  if(!d||d.pw!=m[2])throw'ORA-01017: invalid username/password; logon denied';
+  if(!d.ses)throw`ORA-01045: user ${u} lacks CREATE SESSION privilege; logon denied`;S.cur=u;return'Connected sebagai '+u+'.'}
+ const g=w=='GRANT';m=q.match(new RegExp('^'+w+'\\s+(CREATE\\s+SESSION|SELECT|INSERT|ALL)(?:\\s+ON\\s+([\\w.]+))?\\s+'+(g?'TO':'FROM')+'\\s+(\\w+)$','i'));
+ if(!m)throw'ORA-00990: missing or invalid privilege';
+ const p=m[1].toUpperCase().replace(/\s+/g,' '),u=m[3].toUpperCase();if(!S.U[u])throw`ORA-01917: user or role '${u}' does not exist`;
+ if(p=='CREATE SESSION'){if(m[2])throw'ORA-00905: missing keyword';if(!g&&!S.U[u].ses)throw`ORA-01952: system privileges not granted to '${u}'`;S.U[u].ses=g?1:0;return g?'Grant succeeded.':'Revoke succeeded.'}
+ if(!m[2])throw'ORA-00905: missing keyword';
+ const n=acc(m[2],p).n,ps=p=='ALL'?['SELECT','INSERT']:[p],h=S.U[u].g[n]||[];
+ if(g)S.U[u].g[n]=[...new Set([...h,...ps])];
+ else{if(!ps.some(x=>h.includes(x)))throw'ORA-01927: cannot REVOKE privileges you did not grant';S.U[u].g[n]=h.filter(x=>!ps.includes(x))}
+ return g?'Grant succeeded.':'Revoke succeeded.'}
+const runAll=src=>split(src.replace(/--.*$/gm,''),';').map(q=>({q,...run1(q)}));
+
+/* ===== Canvas viz ===== */
+const RH=26,TOP=54,W=760,H=340;
+function sync(s,snap){const n=Math.max(3,s.ord.length),TW=(W-14*(n+1))/n,ids=s.ord.map(k=>s.T[k].id);
+ s.ord.forEach((nm,i)=>{const t=s.T[nm];let v=s.V[t.id];
+  if(!v)v=s.V[t.id]={cols:[],a:snap?1:0,x:14+i*(TW+14),h:0,hf:0};
+  if(v.n&&v.n!=t.n)v.hf=1;v.n=t.n;v.tw=TW;v.tx=14+i*(TW+14);v.rows=t.rows.length;v.dead=0;v.id=t.id;v.nm=nm;
+  t.cols.forEach((c,j)=>{let o=v.cols.find(y=>y.id==c.id);
+   const tg=[isPK(t,c)?'PK':'',t.cons.some(k=>k.k=='R'&&k.c==c.id)?'FK':'',t.cons.some(k=>k.k=='U'&&k.c==c.id)?'UQ':'',t.cons.some(k=>k.k=='C'&&k.c==c.id)?'CK':''].filter(Boolean).join(' ');
+   if(!o){o={id:c.id,y:TOP+j*RH,a:snap?1:0,dx:snap?0:36,f:snap?0:'add',ft:snap?0:1,tg};v.cols.push(o)}
+   else if(o.tg!==tg&&!c._f){c._f='mod'}
+   if(c._f&&!snap){o.f=c._f;o.ft=1}c._f=0;
+   o.n=c.n;o.t=c.t;o.tg=tg;o.dead=0;o.ty=TOP+j*RH;if(snap)o.y=o.ty});
+  v.cols.forEach(o=>{if(!t.cols.some(c=>c.id==o.id)&&!o.dead){o.dead=1;o.f='del';o.ft=1}});
+  const hh=TOP+t.cols.length*RH+26-10;if(snap||!v.h)v.h=hh;v.th=hh});
+ Object.values(s.V).forEach(v=>{if(!ids.includes(v.id))v.dead=1})}
+const FC={add:'74,222,128',del:'248,113,113',ren:'251,191,36',mod:'96,165,250'};
+function rr(x,a,b,w,h,r){x.beginPath();x.roundRect?x.roundRect(a,b,w,h,r):x.rect(a,b,w,h)}
+function draw(s){const x=s.cv.getContext('2d');x.setTransform(2,0,0,2,0,0);x.fillStyle='#0f172a';x.fillRect(0,0,W,H);
+ const vs=Object.values(s.V);
+ if(!vs.length){x.fillStyle='#94a3b8';x.font='15px system-ui';x.textAlign='center';x.fillText('Belum ada tabel. Jalankan CREATE TABLE untuk memulai.',W/2,H/2);return}
+ vs.forEach(v=>{v.a+=((v.dead?0:1)-v.a)*.12;v.x+=(v.tx-v.x)*.15;v.h+=((v.th||v.h)-v.h)*.15;v.hf=Math.max(0,v.hf-.012);
+  x.globalAlpha=Math.max(0,v.a);const bx=v.x,bw=v.tw;
+  rr(x,bx,10,bw,v.h,8);x.fillStyle='#1e293b';x.fill();x.strokeStyle='#334155';x.lineWidth=1;x.stroke();
+  rr(x,bx,10,bw,34,8);x.fillStyle=v.hf>0?`rgb(${251},${191},${36})`:'#c74634';x.fill();
+  x.fillStyle='#fff';x.font='700 14px system-ui';x.textAlign='left';x.fillText(v.n||'',bx+10,32);
+  x.font='11px system-ui';x.textAlign='right';x.fillStyle='#fde2dd';x.fillText(v.rows+' baris',bx+bw-10,32);
+  v.cols.forEach(o=>{o.y+=(o.ty-o.y)*.2;o.dx*=.85;o.ft=Math.max(0,o.ft-.012);o.a+=((o.dead?0:1)-o.a)*.12;
+   if(o.dead&&o.a<.03)o.gone=1;const y=o.y,cx=bx+o.dx;x.globalAlpha=Math.max(0,v.a*o.a);
+   if(o.ft>0&&o.f){x.fillStyle=`rgba(${FC[o.f]},${o.ft*.45})`;x.fillRect(bx+2,y-RH/2+8,bw-4,RH-2)}
+   x.font='12px ui-monospace,Consolas,monospace';x.textBaseline='middle';x.textAlign='right';x.fillStyle='#94a3b8';x.fillText(o.t||'',cx+bw-10,y+8);
+   const tw=x.measureText(o.t||'').width;
+   if(o.tg){x.fillStyle='#fbbf24';x.font='700 10px system-ui';x.fillText(o.tg,cx+bw-18-tw,y+8)}
+   x.textAlign='left';x.font=(o.tg.includes('PK')?'700 ':'')+'12px ui-monospace,Consolas,monospace';x.fillStyle=o.dead?'#f87171':'#e2e8f0';x.fillText(o.n||'',cx+10,y+8);
+   if(o.dead){x.strokeStyle='#f87171';x.beginPath();x.moveTo(cx+8,y+8);x.lineTo(cx+bw-8,y+8);x.stroke()}
+   x.textBaseline='alphabetic'});
+  v.cols=v.cols.filter(o=>!o.gone);x.globalAlpha=1});
+ for(const id in s.V)if(s.V[id].dead&&s.V[id].a<.03)delete s.V[id];
+ s.pulse=Math.max(0,s.pulse-.004);const t0=performance.now()/40;
+ s.ord.forEach(nm=>{const t=s.T[nm],v=s.V[t.id];if(!v)return;
+  t.cons.filter(k=>k.k=='R').forEach(k=>{const rt=S.T===s.T?s.T[k.ref[0]]:null;if(!rt)return;const v2=s.V[rt.id];if(!v2)return;
+   const o=v.cols.find(c=>c.id==k.c),o2=v2.cols.find(c=>c.id==k.ref[1]);if(!o||!o2)return;
+   const d=v2.x>v.x?1:-1,sx=d>0?v.x+v.tw:v.x,tx=d>0?v2.x:v2.x+v2.tw,sy=o.y+8,ty=o2.y+8,far=Math.abs(v.x-v2.x)>v.tw*1.5;
+   x.beginPath();x.moveTo(sx,sy);x.bezierCurveTo(sx+d*50,far?H-6:sy,tx-d*50,far?H-6:ty,tx,ty);
+   x.setLineDash([6,5]);x.lineDashOffset=-t0*(s.pulse>0?2:.4);x.strokeStyle=s.pulse>0?'#fbbf24':'#64748b';x.lineWidth=s.pulse>0?3:1.5;x.stroke();x.setLineDash([]);
+   x.beginPath();x.arc(tx,ty,4,0,7);x.fillStyle=s.pulse>0?'#fbbf24':'#64748b';x.fill()})});
+ x.lineWidth=1}
+
+/* ===== Panel ===== */
+const PN=[];
+const tbl=tb=>`<div class="sc"><table><tr>${tb.h.map(h=>`<th>${esc(h)}</th>`).join('')}</tr>${tb.rows.map(r=>`<tr>${r.map(v=>`<td>${v==null?'<i class="n">(null)</i>':esc(v)}</td>`).join('')}</tr>`).join('')}</table></div>`;
+const show=(out,rs)=>out.innerHTML=rs.map(r=>`<div class="qs">▸ ${esc(r.q.trim().split('\n')[0].slice(0,80))}</div>`+(r.msg?`<div class="msg ${r.ok?'ok':'bad'}">${esc(r.msg)}</div>`:'')+(r.tb?tbl(r.tb):'')).join('');
+function Pane(root,rows){
+ root.insertAdjacentHTML('beforeend',`<canvas width="1520" height="680"></canvas><div class="chips"></div><textarea rows="${rows}" spellcheck="false"></textarea><div><button class="pri">▶ Jalankan</button><button class="sec">↺ Reset</button></div><div class="out"></div>`);
+ const cv=root.querySelector('canvas'),ta=root.querySelector('textarea'),ch=root.querySelector('.chips'),out=root.querySelector('.out'),[go,rs]=root.querySelectorAll('button.pri,button.sec');
+ const p={s:null,sql:'',pre:[],cv};
+ const chips=()=>{ch.innerHTML=p.s.ord.map(n=>`<button data-q="DESC ${n}">DESC ${n.toLowerCase()}</button><button data-q="SELECT * FROM ${n}">isi ${n.toLowerCase()}</button>`).join('')};
+ p.load=(sql,pre)=>{p.sql=sql;p.pre=pre||[];S=p.s=newS(cv);p.pre.forEach(runAll);sync(S,1);ta.value=sql;out.innerHTML='';chips()};
+ go.onclick=()=>{S=p.s;const r=runAll(ta.value);sync(S);show(out,r);chips()};
+ rs.onclick=()=>p.load(p.sql,p.pre);
+ ch.onclick=e=>{const q=e.target.dataset.q;if(q){S=p.s;show(out,runAll(q))}};
+ PN.push(p);return p}
+(function loop(){PN.forEach(p=>{if(p.s&&p.cv.offsetParent)draw(p.s)});requestAnimationFrame(loop)})();
+
+/* ===== Data & episodes ===== */
+const C1=`CREATE TABLE buku (
+  id_buku VARCHAR2(10) PRIMARY KEY,
+  judul_buku VARCHAR2(30),
+  tahun_terbit NUMBER(4) CHECK (tahun_terbit >= 2015),
+  pengarang VARCHAR2(25),
+  penerbit VARCHAR2(25));`,
+C2=`CREATE TABLE anggota (
+  id_anggota VARCHAR2(10) PRIMARY KEY,
+  nama VARCHAR2(25),
+  alamat VARCHAR2(25),
+  tgl_lahir DATE,
+  jkel CHAR(1) CHECK (jkel IN ('L','P')),
+  hp NUMBER(12) UNIQUE);`,
+C3=`CREATE TABLE peminjam (
+  kode_pinjam NUMBER(12) PRIMARY KEY,
+  id_anggota VARCHAR2(10) REFERENCES anggota (id_anggota),
+  id_buku VARCHAR2(10) REFERENCES buku (id_buku),
+  tgl_pinjam DATE,
+  tgl_kembali DATE);`,
+D1=`INSERT INTO buku VALUES ('BK-01', 'GHOST IN THE WIRELESS', 2020, 'KEVIN MITNICK', 'GRAMEDIA');
+INSERT INTO buku VALUES ('BK-02', 'THE ART OF INVISIBILITY', 2021, 'KEVIN MITNICK', 'GRAMEDIA');
+INSERT INTO anggota VALUES ('AG-01', 'FIRMAN', 'THEHOK', DATE '2002-12-06', 'L', 081366833567);`,
+D2=`INSERT INTO peminjam VALUES (11, 'AG-01', 'BK-01', DATE '2023-01-11', DATE '2023-01-13');
+INSERT INTO peminjam VALUES (12, 'AG-01', 'BK-02', DATE '2023-01-15', DATE '2023-01-17');`,
+BASE=[C1,C2,C3,D1,D2];
+const EP=[
+['Buat tabel BUKU','Pak Dito, admin perpustakaan kampus, mulai dari nol. Tabel pertama: BUKU, dengan primary key dan aturan tahun terbit.',C1,[],'Amati kotak tabel muncul. Badge PK dan CK pada kolom menandai constraint-nya.'],
+['Buat tabel ANGGOTA','Berikutnya daftar anggota perpustakaan: jkel hanya L atau P, nomor HP tidak boleh kembar.',C2,[C1],'Badge UQ muncul di kolom hp, CK di kolom jkel.'],
+['Buat PEMINJAM (foreign key)','Terakhir tabel catatan peminjaman, yang merujuk ke buku dan anggota. Karena itu dibuat paling akhir.',C3,[C1,C2],'Garis putus-putus adalah relasi foreign key dari PEMINJAM ke tabel induknya.'],
+['ADD: tambah kolom','Pak Dito ingin mencatat harga, kategori, dan jumlah halaman buku tanpa membuat ulang tabel.',`ALTER TABLE buku ADD harga NUMBER(8);
+ALTER TABLE buku ADD (kategori VARCHAR2(20), halaman NUMBER(4));
+SELECT judul_buku, harga, kategori FROM buku;`,BASE,'Kolom hijau adalah kolom baru. Hasil SELECT menunjukkan semua baris lama bernilai (null).'],
+['MODIFY: ubah ukuran','Alamat anggota ternyata ada yang panjang. Ukuran kolom perlu diperbesar.',`ALTER TABLE anggota MODIFY alamat VARCHAR2(50);
+ALTER TABLE buku MODIFY judul_buku VARCHAR2(100);
+-- Coba hapus tanda -- di bawah ini lalu Jalankan: memperkecil ukuran padahal data lebih panjang
+-- ALTER TABLE buku MODIFY judul_buku VARCHAR2(5);`,BASE,'Kolom biru menandakan tipe berubah. Hapus tanda komentar untuk melihat error saat ukuran dikecilkan.'],
+['RENAME: ganti nama kolom','Nama kolom hp dianggap kurang jelas. Pak Dito menggantinya dengan no_hp.',`ALTER TABLE anggota RENAME COLUMN hp TO no_hp;
+ALTER TABLE buku RENAME COLUMN penerbit TO nama_penerbit;
+DESC anggota;`,BASE,'Kolom kuning menandakan nama berubah. Constraint UQ ikut terbawa, datanya tidak hilang.'],
+['DROP: hapus kolom','Kolom tambahan ternyata tidak dipakai, jadi dihapus. Datanya ikut hilang permanen.',`ALTER TABLE buku DROP COLUMN halaman;
+ALTER TABLE buku DROP (harga, kategori);
+-- Coba hapus tanda -- di bawah ini: menghapus primary key
+-- ALTER TABLE buku DROP COLUMN id_buku;`,[...BASE,'ALTER TABLE buku ADD (harga NUMBER(8), kategori VARCHAR2(20), halaman NUMBER(4));'],'Kolom merah memudar lalu hilang. Kolom primary key dan kolom yang dirujuk foreign key ditolak.'],
+['ADD dan DROP CONSTRAINT','Harga buku tidak boleh nol atau negatif. Pak Dito menambah constraint bernama, lalu mengeceknya.',`ALTER TABLE buku ADD harga NUMBER(8);
+ALTER TABLE buku ADD CONSTRAINT ck_harga CHECK (harga > 0);
+SELECT constraint_name, constraint_type FROM user_constraints WHERE table_name = 'BUKU';
+-- Coba hapus tanda -- di bawah ini satu per satu:
+-- INSERT INTO buku VALUES ('BK-09', 'TES', 2022, 'X', 'Y', -5);
+-- ALTER TABLE buku DROP CONSTRAINT ck_harga;`,BASE,'Badge CK baru muncul di kolom harga. Insert harga negatif ditolak; setelah constraint di-DROP, insert itu berhasil.'],
+['INSERT: isi data','Tabel sudah jadi, saatnya diisi. Urutannya: tabel induk dulu, baru PEMINJAM.',`${D1}
+${D2}
+-- Coba hapus tanda -- satu per satu untuk melihat penolakan:
+-- INSERT INTO buku VALUES ('BK-03', 'LAMA', 2010, 'X', 'Y');
+-- INSERT INTO peminjam VALUES (13, 'AG-99', 'BK-01', DATE '2023-02-01', DATE '2023-02-03');`,[C1,C2,C3],'Angka “baris” di tiap kotak bertambah. Data yang melanggar CHECK atau foreign key ditolak.'],
+['SELECT: CROSS JOIN dan JOIN','Pak Dito ingin tahu buku apa yang dipinjam. CROSS JOIN dulu, lalu JOIN dengan kondisi.',`SELECT judul_buku, tgl_pinjam, tgl_kembali FROM buku CROSS JOIN peminjam;
+SELECT b.id_buku, b.judul_buku, p.kode_pinjam, p.tgl_pinjam
+FROM buku b JOIN peminjam p ON b.id_buku = p.id_buku;
+SELECT b.pengarang, b.judul_buku, p.tgl_pinjam, m.nama, m.alamat
+FROM buku b, peminjam p, anggota m
+WHERE b.id_buku = p.id_buku AND p.id_anggota = m.id_anggota;`,BASE,'Garis relasi menyala saat JOIN dijalankan. CROSS JOIN menghasilkan 4 baris, JOIN hanya baris yang cocok.']];
+
+/* ===== Simulasi ===== */
+const sp=Pane($('#sp'),9);
+$('#eps').innerHTML=EP.map((e,i)=>`<button data-i="${i}">${i+1}. ${e[0].split(':')[0]}</button>`).join('');
+function ep(i){const e=EP[i];[...$('#eps').children].forEach((b,j)=>b.classList.toggle('on',i==j));$('#st').innerHTML=`<b>Episode ${i+1}: ${e[0]}.</b> ${e[1]}`;$('#tp').innerHTML=`<b>Amati:</b> ${e[4]}`;sp.load(e[2],e[3])}
+$('#eps').onclick=e=>{if(e.target.dataset.i)ep(+e.target.dataset.i)};ep(0);
+
+/* ===== Lab ===== */
+Pane($('#lp'),8).load('SELECT * FROM buku;\n',BASE);
+
+
+/* ===== Simulasi VIEW ===== */
+const VB=[C1,C2,C3,D1,D2,`INSERT INTO buku VALUES ('BK-03', 'SOCIAL ENGINEERING', 2018, 'CHRISTOPHER HADNAGY', 'WILEY');
+INSERT INTO buku VALUES ('BK-04', 'THE HACKER PLAYBOOK', 2022, 'PETER KIM', 'SECURE PLANET');
+INSERT INTO anggota VALUES ('AG-02', 'SINTA', 'KOTA BARU', DATE '2003-05-14', 'P', 081277712345);
+INSERT INTO anggota VALUES ('AG-03', 'RIZKI', 'TELANAIPURA', DATE '2001-09-30', 'L', 085266611122);
+INSERT INTO peminjam VALUES (13, 'AG-02', 'BK-03', DATE '2023-02-01', DATE '2023-02-03');
+INSERT INTO peminjam VALUES (14, 'AG-03', 'BK-01', DATE '2023-02-05', DATE '2023-02-07');`],
+USR=['CREATE USER admin_staff IDENTIFIED BY admin123;'],SES=[...USR,'GRANT CREATE SESSION TO admin_staff;'],
+PUB=[...SES,'CREATE OR REPLACE VIEW v_anggota_public AS SELECT id_anggota, nama, jkel FROM anggota;','GRANT SELECT ON v_anggota_public TO admin_staff;'];
+const EV=[
+['CREATE VIEW dasar','Pak Dito ingin pengunjung hanya melihat id, judul, dan pengarang buku. Ia membuat view v_buku, lalu memanggilnya seperti tabel.',
+`CREATE VIEW v_buku AS
+SELECT id_buku, judul_buku, pengarang FROM buku;
+DESC v_buku;
+SELECT * FROM v_buku;`,VB,'Pada peta akses, v_buku muncul sebagai VIEW. Kolom merah bercoret adalah kolom tabel BUKU yang tersembunyi.'],
+['View adalah tabel virtual','View tidak menyimpan data. Saat buku baru ditambahkan ke tabel, view langsung ikut menampilkannya tanpa dibuat ulang.',
+`CREATE OR REPLACE VIEW v_buku_baru AS
+SELECT id_buku, judul_buku, tahun_terbit FROM buku WHERE tahun_terbit >= 2021;
+SELECT * FROM v_buku_baru;
+INSERT INTO buku VALUES ('BK-05', 'HACKING EXPOSED', 2023, 'STUART MCCLURE', 'MCGRAW-HILL');
+SELECT * FROM v_buku_baru;`,VB,'SELECT kedua menampilkan satu baris lebih banyak. Data hanya ada di tabel BUKU; view hanya menyimpan query.'],
+['View untuk JOIN','Laporan peminjaman memerlukan JOIN tiga tabel. Pak Dito membungkusnya dalam satu view dengan alias kolom, lalu cukup memanggil view itu.',
+`CREATE OR REPLACE VIEW v_pinjam_detail (kode, peminjam, judul, tgl_pinjam) AS
+SELECT p.kode_pinjam, m.nama, b.judul_buku, p.tgl_pinjam
+FROM peminjam p
+JOIN anggota m ON p.id_anggota = m.id_anggota
+JOIN buku b ON p.id_buku = b.id_buku;
+SELECT * FROM v_pinjam_detail;
+SELECT peminjam, judul FROM v_pinjam_detail WHERE peminjam = 'SINTA';`,VB,'Nama kolom hasil mengikuti alias di dalam kurung. Query kedua memfilter view seperti tabel biasa.'],
+['User belum bisa login','Staf baru dibuatkan akun admin_staff. Namun saat mencoba login, ia ditolak.',
+`CREATE USER admin_staff IDENTIFIED BY admin123;
+CONNECT admin_staff/admin123;`,VB,'User sudah ada (peta akses menampilkan 🚫), tetapi login gagal dengan ORA-01045 karena belum punya CREATE SESSION.'],
+['GRANT CREATE SESSION','Pak Dito memberi hak login. Staf kini bisa masuk, tetapi belum boleh membaca tabel apa pun.',
+`GRANT CREATE SESSION TO admin_staff;
+CONNECT admin_staff/admin123;
+SHOW USER;
+SELECT * FROM perpus.anggota;`,[...VB,...USR],'Login berhasil (🔑), sesi aktif berganti. SELECT ditolak ORA-00942 karena belum ada object privilege.'],
+['View pengaman kolom','Alamat dan HP anggota bersifat pribadi. Pak Dito membuat view tanpa kolom itu, memberi hak baca pada VIEW saja, lalu menguji sebagai staf.',
+`CREATE OR REPLACE VIEW v_anggota_public AS
+SELECT id_anggota, nama, jkel FROM anggota;
+GRANT SELECT ON v_anggota_public TO admin_staff;
+CONNECT admin_staff/admin123;
+SELECT * FROM perpus.v_anggota_public;
+SELECT * FROM perpus.anggota;
+SELECT hp FROM perpus.v_anggota_public;`,[...VB,...SES],'Lewat view staf hanya melihat 3 kolom. Tabel asli tidak bisa dibaca dan kolom hp tidak dikenal. Kolom ALAMAT dan HP merah di peta akses.'],
+['View pembatas baris','Staf cabang hanya mengurus buku penerbit GRAMEDIA. View dengan WHERE membatasi baris yang terlihat.',
+`CREATE OR REPLACE VIEW v_buku_gramedia AS
+SELECT id_buku, judul_buku, tahun_terbit FROM buku
+WHERE penerbit = 'GRAMEDIA';
+GRANT SELECT ON v_buku_gramedia TO admin_staff;
+CONNECT admin_staff/admin123;
+SELECT * FROM perpus.v_buku_gramedia;`,[...VB,...SES],'Hanya BK-01 dan BK-02 yang tampil, padahal tabel BUKU berisi 4 buku. Coba ubah WHERE lalu Jalankan lagi.'],
+['CHECK OPTION dan READ ONLY','View bisa dipakai untuk INSERT. CHECK OPTION menjaga agar baris baru tetap sesuai WHERE; READ ONLY menutup DML sepenuhnya.',
+`CREATE OR REPLACE VIEW v_anggota_pria AS
+SELECT id_anggota, nama, jkel FROM anggota WHERE jkel = 'L' WITH CHECK OPTION;
+INSERT INTO v_anggota_pria VALUES ('AG-07', 'BUDI', 'L');
+INSERT INTO v_anggota_pria VALUES ('AG-08', 'DEWI', 'P');
+CREATE OR REPLACE VIEW v_anggota_baca AS
+SELECT id_anggota, nama FROM anggota WITH READ ONLY;
+INSERT INTO v_anggota_baca VALUES ('AG-09', 'CAHYO');
+SELECT id_anggota, nama, jkel FROM anggota;`,VB,'AG-07 masuk ke tabel ANGGOTA; AG-08 ditolak (ORA-01402); insert ke view READ ONLY ditolak (ORA-42399).'],
+['REVOKE dan DROP VIEW','Kebijakan baru: staf tidak lagi boleh membaca data anggota. Hak dicabut, lalu staf mencoba lagi.',
+`CONNECT admin_staff/admin123;
+SELECT * FROM perpus.v_anggota_public;
+CONNECT perpus/perpus123;
+REVOKE SELECT ON v_anggota_public FROM admin_staff;
+CONNECT admin_staff/admin123;
+SELECT * FROM perpus.v_anggota_public;
+CONNECT perpus/perpus123;
+DROP VIEW v_anggota_public;`,[...VB,...PUB],'Setelah REVOKE, SELECT staf gagal. DROP VIEW menghapus view dari peta akses, tabel ANGGOTA tetap utuh.'],
+['Lab bebas','Rancang sendiri: buat view v_peminjam_aman untuk staf dari tabel peminjam, atau user baru dengan hak berbeda. Semua tabel sudah terisi.',
+`SELECT * FROM buku;
+`,VB,'Gunakan tombol 👤 di bawah peta akses untuk berpindah user, dan tombol isi untuk melihat data tiap objek.']];
+
+const hid=v=>{const t=S.T[v.bt],h=t?t.cols.map(c=>c.n).filter(n=>!v.map.includes(n)):[];return h.length?`<br><span class="hid">${h.join(', ')}</span> <i class="n">tersembunyi</i>`:''};
+function amap(){const us=Object.keys(S.U),ob=[...S.ord.map(n=>S.T[n]),...Object.values(S.VW)],pv=(u,o)=>(S.U[u].g[o.n]||[]).map(x=>x[0]).join('+')||'—';
+ return `<div class="msg ${S.cur==OWN?'ok':'bad'}">👤 Sesi aktif: <b>${S.cur}</b>${S.cur==OWN?' (pemilik skema, hak penuh)':' (hak terbatas)'}</div><div class="sc"><table><tr><th>Objek</th><th>Kolom</th><th>${OWN}</th>${us.map(u=>`<th>${u}<br>${S.U[u].ses?'🔑 bisa login':'🚫 belum bisa login'}</th>`).join('')}</tr>`+
+ ob.map(o=>`<tr><td><b>${o.n}</b><br><i class="n">${o.q?'VIEW':'TABEL'}</i></td><td>${(o.q?o.cols:o.cols.map(c=>c.n)).join(', ')}${o.q&&o.map?hid(o):''}</td><td class="yes">✔ penuh</td>${us.map(u=>`<td>${pv(u,o)}</td>`).join('')}</tr>`).join('')+`</table></div><div class="qs">S = SELECT, I = INSERT, — = tidak punya hak</div>`}
+function VPane(root){root.innerHTML='<div class="am"></div><div class="chips"></div><textarea rows="11" spellcheck="false"></textarea><div><button class="pri">▶ Jalankan</button><button class="sec">↺ Reset</button></div><div class="out"></div>';
+ const am=root.querySelector('.am'),ch=root.querySelector('.chips'),ta=root.querySelector('textarea'),out=root.querySelector('.out'),[go,rs]=root.querySelectorAll('button'),p={s:null,sql:'',pre:[]};
+ const ui=()=>{am.innerHTML=amap();const pf=S.cur==OWN?'':OWN.toLowerCase()+'.';
+  ch.innerHTML=[...S.ord,...Object.keys(S.VW)].map(n=>`<button data-q="SELECT * FROM ${pf}${n.toLowerCase()}">isi ${n.toLowerCase()}</button>`).join('')+[OWN,...Object.keys(S.U)].map(u=>`<button data-q="CONNECT ${u.toLowerCase()}/${u==OWN?'perpus123':S.U[u].pw}">👤 ${u.toLowerCase()}</button>`).join('')};
+ p.load=(sql,pre)=>{p.sql=sql;p.pre=pre;S=p.s=newS(null);pre.forEach(runAll);S.cur=OWN;ta.value=sql;out.innerHTML='';ui()};
+ go.onclick=()=>{S=p.s;show(out,runAll(ta.value));ui()};rs.onclick=()=>p.load(p.sql,p.pre);
+ ch.onclick=e=>{const q=e.target.dataset.q;if(q){S=p.s;show(out,runAll(q));ui()}};return p}
+const vp=VPane($('#vp'));
+$('#veps').innerHTML=EV.map((e,i)=>`<button data-i="${i}">${i+1}. ${e[0]}</button>`).join('');
+function ve(i){const e=EV[i];[...$('#veps').children].forEach((b,j)=>b.classList.toggle('on',i==j));$('#vst').innerHTML=`<b>Episode ${i+1}: ${e[0]}.</b> ${e[1]}`;$('#vtp').innerHTML=`<b>Amati:</b> ${e[4]}`;vp.load(e[2],e[3])}
+$('#veps').onclick=e=>{if(e.target.dataset.i)ve(+e.target.dataset.i)};ve(0);
+
+/* ===== Latihan: Hotel Melati ===== */
+const lev=(a,b)=>{const d=[...Array(b.length+1).keys()];for(let i=1;i<=a.length;i++){let p=d[0];d[0]=i;for(let j=1;j<=b.length;j++){const t=d[j];d[j]=Math.min(d[j]+1,d[j-1]+1,p+(a[i-1]==b[j-1]?0:1));p=t}}return d[b.length]};
+const K=['id_kamar','nomor_kamar','jenis_kamar','tarif_kamar'],P=['id_pelanggan','nama_pelanggan','nomor_ktp','alamat','telepon','jenis_kelamin'],I=['id_inap','id_kamar','id_pelanggan','tanggal_checkin','tanggal_checkout'];
+const col=(t,n)=>S.T[t]&&S.T[t].cols.find(c=>c.n==n.toUpperCase()),ex=t=>!!S.T[t],
+ bs=c=>c?c.t.match(RX)[1]:'',sz=c=>c?+(c.t.match(RX)[2]||0):0,tx=c=>/^(VARCHAR2|CHAR)$/.test(bs(c)),
+ nm=(t,a)=>a.filter(n=>!col(t,n)),rw=t=>S.T[t]?S.T[t].rows.length:0,
+ has=(t,n,k)=>{const c=col(t,n);return !!c&&S.T[t].cons.some(x=>x.k==k&&x.c==c.id)},
+ nn=(t,n)=>{const c=col(t,n);return !!c&&!!(c.nn||isPK(S.T[t],c))},
+ fk=(t,n,p)=>{const c=col(t,n);return !!c&&S.T[t].cons.some(x=>x.k=='R'&&x.c==c.id&&x.ref[0]==p)},
+ ck=(t,n,g,b)=>{const c=col(t,n);if(!c)return false;const T=S.T[t],ks=T.cons.filter(k=>k.k=='C'&&k.c==c.id),f=v=>ks.every(k=>ckOk(T,k.x,{[c.id]:v}));return ks.length>0&&g.every(f)&&b.every(v=>!f(v))},
+ stm=(rs,re)=>rs.some(r=>r.ok&&re.test(r.q.trim())),
+ dn=s=>{const m=String(s).match(/^(\d\d)-([A-Z]{3})-(\d\d)$/);return m?+m[3]*400+MON.indexOf(m[2])*32+ +m[1]:0},
+ mc=(t,a)=>()=>{const m=nm(t,a);return m.length?'Kolom belum ditemukan di tabel '+t+': '+m.map(n=>{const s=S.T[t].cols.map(c=>c.n).find(c=>!a.some(x=>x.toUpperCase()==c)&&lev(c,n.toUpperCase())<=2);return n+(s?' (kamu menulis '+s.toLowerCase()+', cek ejaan)':'')}).join(', '):''};
+const tb=(n,t)=>['Tabel '+n+' berhasil dibuat',()=>ex(n),'Tabel belum terbentuk. Awali dengan CREATE TABLE '+t+' ( ... ); lalu baca pesan error di atas.'];
+const LT=[
+{n:'Buat tabel KAMAR',e:'🛏️',b:'Arsitek Kamar',d:'Buat tabel <b>kamar</b> dengan kolom <code>id_kamar</code>, <code>nomor_kamar</code>, <code>jenis_kamar</code>, <code>tarif_kamar</code>.<ul><li><code>id_kamar</code> = kunci utama (tidak boleh kembar)</li><li><code>nomor_kamar</code> = wajib diisi (tidak boleh kosong)</li></ul>',c:[
+ tb('KAMAR','kamar'),['Keempat kolom ada',()=>!nm('KAMAR',K).length,mc('KAMAR',K)],
+ ['id_kamar menjadi PRIMARY KEY',()=>has('KAMAR','id_kamar','P'),'id_kamar belum jadi kunci utama. Aturan ini ditulis setelah tipe data kolomnya.'],
+ ['nomor_kamar tidak boleh kosong (NOT NULL)',()=>nn('KAMAR','nomor_kamar'),'nomor_kamar belum wajib diisi. Aturan ini ditulis setelah tipe data kolomnya.'],
+ ['jenis_kamar bertipe teks',()=>tx(col('KAMAR','jenis_kamar')),'jenis_kamar berisi kata (mis. STANDAR), jadi pakai VARCHAR2(n).'],
+ ['tarif_kamar bertipe angka',()=>bs(col('KAMAR','tarif_kamar'))=='NUMBER','tarif_kamar berisi angka, jadi pakai NUMBER(n).']]},
+{n:'Buat tabel PELANGGAN',e:'🧑‍💼',b:'Pencatat Tamu',d:'Buat tabel <b>pelanggan</b> dengan kolom <code>id_pelanggan</code>, <code>nama_pelanggan</code>, <code>nomor_ktp</code>, <code>alamat</code>, <code>telepon</code>, <code>jenis_kelamin</code>.<ul><li><code>id_pelanggan</code> = kunci utama</li><li><code>nama_pelanggan</code> = wajib diisi</li><li><code>nomor_ktp</code> = tidak boleh kembar (UNIQUE)</li><li><code>jenis_kelamin</code> = hanya boleh <b>L</b> atau <b>P</b> (CHECK)</li></ul>',c:[
+ tb('PELANGGAN','pelanggan'),['Keenam kolom ada',()=>!nm('PELANGGAN',P).length,mc('PELANGGAN',P)],
+ ['id_pelanggan menjadi PRIMARY KEY',()=>has('PELANGGAN','id_pelanggan','P'),'id_pelanggan belum jadi kunci utama.'],
+ ['nama_pelanggan wajib diisi (NOT NULL)',()=>nn('PELANGGAN','nama_pelanggan'),'nama_pelanggan belum NOT NULL.'],
+ ['nomor_ktp bersifat UNIQUE',()=>has('PELANGGAN','nomor_ktp','U'),'nomor_ktp belum UNIQUE. Cek ejaan kata UNIQUE dan letaknya setelah tipe data.'],
+ ['jenis_kelamin hanya menerima L dan P',()=>ck('PELANGGAN','jenis_kelamin',['L','P'],['X']),'Aturan CHECK pada jenis_kelamin harus menerima L dan P, tetapi menolak huruf lain. Cek tanda kurung dan petik tunggalnya.']]},
+{n:'Buat tabel INAP (relasi)',e:'🔗',b:'Penghubung Tabel',d:'Buat tabel <b>inap</b> dengan kolom <code>id_inap</code>, <code>id_kamar</code>, <code>id_pelanggan</code>, <code>tanggal_checkin</code>, <code>tanggal_checkout</code>.<ul><li><code>id_inap</code> = kunci utama</li><li><code>id_kamar</code> terhubung ke tabel kamar, <code>id_pelanggan</code> terhubung ke tabel pelanggan (FOREIGN KEY)</li></ul><i>Tabel kamar dan pelanggan sudah ada dari misi sebelumnya.</i>',c:[
+ tb('INAP','inap'),['Kelima kolom ada',()=>!nm('INAP',I).length,mc('INAP',I)],
+ ['id_inap menjadi PRIMARY KEY',()=>has('INAP','id_inap','P'),'id_inap belum jadi kunci utama.'],
+ ['id_kamar berelasi ke tabel KAMAR',()=>fk('INAP','id_kamar','KAMAR'),'id_kamar belum berelasi ke kamar. Gunakan REFERENCES dan pastikan tipe datanya sama dengan id_kamar di tabel kamar.'],
+ ['id_pelanggan berelasi ke tabel PELANGGAN',()=>fk('INAP','id_pelanggan','PELANGGAN'),'id_pelanggan belum berelasi ke pelanggan. Cek REFERENCES dan tipe datanya.'],
+ ['tanggal_checkin dan tanggal_checkout bertipe DATE',()=>bs(col('INAP','tanggal_checkin'))=='DATE'&&bs(col('INAP','tanggal_checkout'))=='DATE','Kolom tanggal memakai tipe DATE.']]},
+{n:'Isi data KAMAR',e:'🏨',b:'Pengisi Kamar',r:4,d:'Isi tabel <b>kamar</b> dengan <b>minimal 3 kamar</b>. Karang datamu sendiri (mis. kamar STANDAR, DELUXE, SUITE). Satu baris = satu perintah <code>INSERT</code>.',c:[
+ ['Ada perintah INSERT pada jawabanmu',rs=>stm(rs,/^INSERT\s+INTO\s+kamar\b/i),'Tulis INSERT INTO kamar VALUES (...); untuk tiap baris.'],
+ ['Tabel KAMAR berisi minimal 3 baris',()=>rw('KAMAR')>=3,()=>'Baru '+rw('KAMAR')+' baris tersimpan, butuh minimal 3.']]},
+{n:'Isi data PELANGGAN',e:'👥',b:'Pengisi Tamu',r:4,d:'Isi tabel <b>pelanggan</b> dengan <b>minimal 3 pelanggan</b> (karang sendiri). Ingat aturan: nomor KTP tidak boleh kembar dan jenis kelamin hanya L atau P.',c:[
+ ['Ada perintah INSERT pada jawabanmu',rs=>stm(rs,/^INSERT\s+INTO\s+pelanggan\b/i),'Tulis INSERT INTO pelanggan VALUES (...); untuk tiap baris.'],
+ ['Tabel PELANGGAN berisi minimal 3 baris',()=>rw('PELANGGAN')>=3,()=>'Baru '+rw('PELANGGAN')+' baris tersimpan, butuh minimal 3.']]},
+{n:'Isi data INAP',e:'📖',b:'Pencatat Inap',r:5,d:'Isi tabel <b>inap</b> dengan <b>minimal 4 catatan menginap</b>. Pakai <code>id_kamar</code> dan <code>id_pelanggan</code> yang <b>sudah kamu isi</b> di misi sebelumnya. Tanggal check-out tidak boleh lebih awal dari check-in (boleh <code>NULL</code> bila belum check-out).',c:[
+ ['Ada perintah INSERT pada jawabanmu',rs=>stm(rs,/^INSERT\s+INTO\s+inap\b/i),'Tulis INSERT INTO inap VALUES (...); untuk tiap baris.'],
+ ['Tabel INAP berisi minimal 4 baris',()=>rw('INAP')>=4,()=>'Baru '+rw('INAP')+' baris tersimpan, butuh minimal 4. Pastikan id kamar dan pelanggan yang dipakai sudah ada.'],
+ ['Tanggal check-out tidak lebih awal dari check-in',()=>{const a=col('INAP','tanggal_checkin'),b=col('INAP','tanggal_checkout');return S.T.INAP.rows.every(r=>!r[b.id]||dn(r[b.id])>=dn(r[a.id]))},'Ada baris yang tanggal check-out-nya sebelum check-in. Periksa urutan tanggal.']]},
+{n:'ALTER: tambah kolom',e:'➕',b:'Penambah Kolom',r:3,d:'Bu Rina ingin menyimpan email pelanggan. Tanpa membuat ulang tabel, <b>tambahkan kolom</b> <code>email</code> bertipe <code>VARCHAR2(50)</code> pada tabel <b>pelanggan</b> memakai <code>ALTER TABLE</code>.',c:[
+ ['Memakai ALTER TABLE pelanggan ADD ...',rs=>stm(rs,/^ALTER\s+TABLE\s+pelanggan\s+ADD\b/i),'Mulai dengan ALTER TABLE pelanggan, lalu kata kerja untuk menambah kolom.'],
+ ['Kolom email ada di tabel pelanggan',()=>!!col('PELANGGAN','email'),'Kolom email belum ditemukan. Cek ejaan namanya.'],
+ ['email bertipe teks VARCHAR2 berukuran 50',()=>{const c=col('PELANGGAN','email'),ok=tx(c)&&sz(c)>=30;if(ok&&sz(c)!=50)TOL.push('Ukuran email yang diminta 50, kamu memakai '+sz(c)+'. Diterima.');return ok},'email berisi teks: pakai VARCHAR2(50).']]},
+{n:'ALTER: ubah ukuran kolom',e:'📏',b:'Pengubah Ukuran',r:3,d:'Alamat pelanggan ternyata ada yang panjang. <b>Ubah ukuran</b> kolom <code>alamat</code> pada tabel <b>pelanggan</b> menjadi <code>VARCHAR2(100)</code> memakai <code>ALTER TABLE</code>.',c:[
+ ['Memakai ALTER TABLE pelanggan MODIFY ...',rs=>stm(rs,/^ALTER\s+TABLE\s+pelanggan\s+MODIFY\b/i),'Untuk mengubah tipe/ukuran kolom yang sudah ada, pakai kata kerja MODIFY.'],
+ ['alamat menjadi VARCHAR2(100)',()=>{const c=col('PELANGGAN','alamat'),ok=tx(c)&&sz(c)>=100;if(ok&&sz(c)!=100)TOL.push('Ukuran alamat yang diminta 100, kamu memakai '+sz(c)+'. Diterima.');return ok},()=>'Ukuran alamat sekarang '+sz(col('PELANGGAN','alamat'))+', harus 100.']]},
+{n:'ALTER: tambah constraint CHECK',e:'🛡️',b:'Penjaga Tarif',r:3,d:'Tarif kamar tidak boleh nol atau negatif. <b>Tambahkan constraint</b> bernama <code>ck_tarif</code> pada tabel <b>kamar</b> agar <code>tarif_kamar</code> harus lebih dari 0, memakai <code>ALTER TABLE</code>.',c:[
+ ['Memakai ALTER TABLE kamar ADD ...',rs=>stm(rs,/^ALTER\s+TABLE\s+kamar\s+ADD\b/i),'Mulai dengan ALTER TABLE kamar ADD CONSTRAINT ...'],
+ ['tarif_kamar menolak 0 dan angka negatif',()=>{const ok=ck('KAMAR','tarif_kamar',[1,500000],[0,-1]);if(ok&&!S.T.KAMAR.cons.some(k=>k.n=='CK_TARIF'))TOL.push('Nama constraint yang diminta ck_tarif. Nama lain tetap diterima.');return ok},'Aturan CHECK harus menolak 0 atau negatif, tetapi menerima angka positif. Cek tanda pembanding (>) dan kurungnya.']]},
+{n:'ALTER: tambah constraint UNIQUE',e:'🔑',b:'Penjaga Nomor',r:3,d:'Nomor kamar tidak boleh kembar. <b>Tambahkan constraint</b> bernama <code>uq_nomor_kamar</code> pada kolom <code>nomor_kamar</code> tabel <b>kamar</b> memakai <code>ALTER TABLE</code>.',c:[
+ ['Memakai ALTER TABLE kamar ADD ...',rs=>stm(rs,/^ALTER\s+TABLE\s+kamar\s+ADD\b/i),'Mulai dengan ALTER TABLE kamar ADD CONSTRAINT ...'],
+ ['nomor_kamar bersifat UNIQUE',()=>has('KAMAR','nomor_kamar','U'),'nomor_kamar belum UNIQUE. Nama kolom ditulis di dalam tanda kurung setelah kata UNIQUE.']]},
+{n:'ALTER: ganti nama kolom',e:'✏️',b:'Pengganti Nama',r:3,d:'Nama kolom <code>telepon</code> dirasa kurang jelas. <b>Ganti namanya</b> menjadi <code>no_telepon</code> pada tabel <b>pelanggan</b> memakai <code>ALTER TABLE</code>. Datanya tidak boleh hilang.',c:[
+ ['Memakai ALTER TABLE pelanggan RENAME COLUMN ...',rs=>stm(rs,/^ALTER\s+TABLE\s+pelanggan\s+RENAME\s+COLUMN\b/i),'Bentuknya: RENAME COLUMN nama_lama TO nama_baru.'],
+ ['Kolom no_telepon ada dan telepon sudah tidak ada',()=>!!col('PELANGGAN','no_telepon')&&!col('PELANGGAN','telepon'),'Nama baru harus persis no_telepon (cek ejaan dan garis bawahnya).']]},
+{n:'ALTER: hapus kolom',e:'🗑️',b:'Pembersih Tabel',r:3,d:'Ternyata email tidak jadi dipakai. <b>Hapus kolom</b> <code>email</code> dari tabel <b>pelanggan</b> memakai <code>ALTER TABLE</code>. Ingat: data di kolom itu ikut hilang permanen.',c:[
+ ['Memakai ALTER TABLE pelanggan DROP ...',rs=>stm(rs,/^ALTER\s+TABLE\s+pelanggan\s+DROP\b/i),'Untuk menghapus kolom, pakai kata kerja DROP.'],
+ ['Kolom email sudah tidak ada',()=>!col('PELANGGAN','email'),'Kolom email masih ada. Cek ejaan nama kolom yang dihapus.']]}
+];
+const EC={'00942':'Nama tabel belum ada. Cek ejaan nama tabel, atau pastikan tabel itu sudah dibuat lebih dulu.','00904':'Nama kolom tidak dikenal. Cek ejaan nama kolomnya.','00955':'Tabel dengan nama itu sudah ada.','00957':'Ada dua kolom dengan nama yang sama.','00902':'Tipe data tidak dikenal. Pakai VARCHAR2(n), CHAR(n), NUMBER(n), atau DATE.','00907':'Kurung belum lengkap. Hitung lagi kurung buka dan kurung tutup.','00906':'Kurung belum lengkap.','00900':'Perintah tidak dikenali. Cek kata pertama: CREATE TABLE, ALTER TABLE, atau INSERT INTO.','00922':'Susunan CREATE TABLE belum benar. Cek nama tabel dan kurungnya.','00905':'Ada kata kunci yang kurang atau salah eja (mis. ADD, MODIFY, DROP COLUMN, RENAME COLUMN ... TO ...).','00933':'Ada sisa tulisan di akhir perintah. Cek bagian paling belakang.','00001':'Nilai kembar pada kolom yang harus unik (PRIMARY KEY/UNIQUE). Ganti nilainya.','01400':'Ada kolom wajib (NOT NULL / PRIMARY KEY) yang diisi kosong.','02290':'Nilai yang dimasukkan melanggar aturan CHECK. Baca lagi batasannya.','02291':'Id yang dipakai belum ada di tabel induknya. Isi tabel induk dulu atau cek ejaan id.','01722':'Ada teks pada kolom angka. Teks diapit petik tunggal, angka tidak.','00984':"Teks harus diapit petik tunggal, mis. 'K01'.",'12899':'Isi teks terlalu panjang untuk ukuran kolomnya.','01438':'Angka terlalu besar untuk ukuran kolomnya.','00947':'Jumlah nilai kurang dari jumlah kolom.','00913':'Jumlah nilai lebih banyak dari jumlah kolom.','01430':'Kolom itu sudah ada di tabel.','01861':"Format tanggal tidak cocok. Pakai DATE '2025-01-31'.",'00932':"Kolom tanggal harus diisi tanggal, mis. DATE '2025-01-31'.",'02267':'Tipe kolom foreign key harus sama dengan kolom yang dirujuk.','02299':'Sudah ada nilai kembar pada data, jadi UNIQUE tidak bisa dipasang.','02293':'Ada data lama yang melanggar aturan CHECK baru.','01441':'Ukuran kolom tidak bisa diperkecil karena data lebih panjang.','02270':'Tabel yang dirujuk belum punya PRIMARY KEY.','02443':'Nama constraint yang akan dihapus tidak ditemukan.','12992':'Kolom ini dirujuk tabel lain, tidak bisa dihapus.'};
+const clue=m=>{const c=(m.match(/ORA-(\d+)/)||[])[1];return(EC[c]||'Periksa lagi penulisan perintahmu.')+(m.length<150?' ['+m+']':'')};
+const SK=/^\s*(CREATE|ALTER|INSERT|DESC|DESCRIBE|SELECT|COMMIT|DROP)\b/i;
+const norm=src=>{TOL.length=0;
+ const s=src.replace(/[\u2018\u2019]/g,"'").replace(/[\u201C\u201D]/g,'"').replace(/\u00a0/g,' ').replace(/\/\*[\s\S]*?\*\//g,'').replace(/--.*$/gm,'').replace(/^\s*\/\s*$/gm,'');
+ let out='',d=0,q=0;
+ for(const Ln of s.split('\n')){
+  if(!d&&!q&&SK.test(Ln)&&out.trim()&&!/;\s*$/.test(out.trim())){out=out.trimEnd()+';\n';TOL.push('Titik koma (;) di akhir perintah ada yang terlewat. Diterima, tetapi biasakan menulisnya.')}
+  out+=Ln+'\n';for(const ch of Ln){if(ch=="'")q=!q;if(!q){if(ch=='(')d++;if(ch==')')d--}}}
+ return out.replace(/(INSERT[^;]*)/gi,m=>m.replace(/"([^"]*)"/g,(_,x)=>{TOL.push("Teks di Oracle memakai petik tunggal ('...'), bukan petik ganda. Diterima kali ini.");return"'"+x+"'"}))};
+const lint=s=>{const o=[];let d=0,q=0;for(const ch of s){if(ch=="'")q=!q;if(!q){if(ch=='(')d++;if(ch==')')d--}}
+ if(q)o.push("Ada petik tunggal (') yang belum ditutup.");if(d>0)o.push('Ada kurung buka yang belum ditutup.');if(d<0)o.push('Ada kurung tutup yang berlebih.');
+ if(/[^,(\s;]\s*\n\s*\w+\s+(?:VARCHAR2?|NUMBER|DATE|CHAR|INTEGER|INT)\b/i.test(s))o.push('Sepertinya ada koma (,) yang kurang di antara dua kolom.');return o};
+let ID=null,ANS=[],TCH=null,LS=newS($('#lcv'));
+try{const sv=JSON.parse(localStorage.getItem('hotelLatihan')||'null');if(sv&&sv.ID){ID=sv.ID;ANS=sv.ANS||[]}}catch(e){}
+const save=()=>{try{localStorage.setItem('hotelLatihan',JSON.stringify({ID,ANS}))}catch(e){}};
+PN.push({get s(){return LS},cv:$('#lcv')});
+$('#qs').innerHTML=LT.map((s,i)=>`<div class="card"><b>Misi ${i+1}. ${s.n}</b> <span class="st" style="float:right;font-size:13px"></span><div style="margin:6px 0">${s.d}</div><textarea rows="${s.r||6}" spellcheck="false" autocapitalize="off" autocomplete="off"></textarea><button class="pri">Periksa</button><div class="o"></div><details class="kj hide"><summary>🔑 Kunci jawaban (mode dosen)</summary><pre></pre><button class="sec">Salin ke kotak jawaban</button></details></div>`).join('');
+const cards=()=>[...document.querySelectorAll('#qs .card')];
+cards().forEach((c,i)=>{if(ANS[i])c.querySelector('textarea').value=ANS[i]});
+function upd(){const n=ANS.filter(Boolean).length;$('#pb').style.width=n/LT.length*100+'%';$('#pt').textContent='Progres: '+n+' dari '+LT.length+' misi';
+ $('#bgs').innerHTML=LT.map((s,i)=>ANS[i]?`<span>${s.e} ${s.b}</span>`:'').join('');
+ cards().forEach((c,i)=>{const lk=!TCH&&i>0&&!ANS[i-1];c.classList.toggle('lk',lk);c.querySelector('textarea').disabled=lk;c.querySelector('.pri').disabled=lk;c.querySelector('.st').textContent=ANS[i]?'✅ Selesai':lk?'🔒 Terkunci':'';c.querySelector('.kj').classList.toggle('hide',!TCH)});
+ $('#fin').innerHTML=ID&&n==LT.length?`<div class="card win pop"><div style="font-size:52px">🏆</div><h3 style="color:var(--p)">Lencana Master Database Hotel</h3><p><b>${esc(ID.nama)}</b><br>NIM ${esc(ID.nim)} · Kelas ${esc(ID.kelas)}</p><p>Seluruh ${n} misi selesai pada ${new Date().toLocaleDateString('id-ID')}. Screenshot layar ini sebagai bukti pengerjaan.</p></div>`:''}
+function gate(){const w=!!ID||!!TCH;$('#gate').classList.toggle('hide',w);$('#work').classList.toggle('hide',!w);$('#wid').textContent=ID?ID.nama+' · NIM '+ID.nim+' · Kelas '+ID.kelas:'Mode dosen';upd()}
+$('#gb').onclick=()=>{const n=$('#gn').value.trim(),i=$('#gi').value.trim(),k=$('#gk').value.trim(),e=$('#ge'),ok=n.length>=3&&i.length>=5&&k;e.classList.toggle('hide',!!ok);if(!ok){e.textContent='Lengkapi nama (min. 3 huruf), NIM (min. 5 karakter), dan kelas.';return}ID={nama:n,nim:i,kelas:k};save();gate()};
+$('#wch').onclick=()=>{if(!confirm('Mengganti data akan menghapus progres misi. Lanjutkan?'))return;ID=null;ANS=[];save();cards().forEach(c=>{c.querySelector('textarea').value='';c.querySelector('.o').innerHTML=''});gate()};
+function check(i,txt){const sl=LT[i],o=cards()[i].querySelector('.o');
+ if(!txt.trim()){o.innerHTML='<div class="msg bad">Tulis jawabanmu dulu di kotak di atas.</div>';return}
+ S=newS(null);for(let j=0;j<i;j++){const a=ANS[j]||(TCH&&TCH[j]);if(a)runAll(norm(a))}
+ const src=norm(txt),rs=runAll(src);
+ const res=sl.c.map(([l,f,cl])=>{let ok=false,m='';try{ok=!!f(rs)}catch(e){}if(!ok){try{m=typeof cl=='function'?cl():cl}catch(e){m='Buat tabel yang dibutuhkan terlebih dulu.'}}return[l,ok,m]});
+ const pass=res.every(x=>x[1]),bi=rs.findIndex(r=>!r.ok);let h='';
+ if(bi>=0)h+=`<div class="msg bad">${pass?'⚠️':'❌'} Perintah ke-${bi+1} (${esc(rs[bi].q.trim().replace(/\s+/g,' ').slice(0,50))}...) error.<br>💡 ${esc(clue(rs[bi].msg))}</div>`;
+ if(!pass)lint(src).forEach(x=>h+=`<div class="msg bad">💡 ${esc(x)}</div>`);
+ h+='<ul class="ck">'+res.map(([l,ok,m])=>`<li class="${ok?'g':'r'}">${ok?'✅':'❌'} ${l}${!ok&&m?`<small>💡 ${esc(m)}</small>`:''}</li>`).join('')+'</ul>';
+ [...new Set(TOL)].forEach(t=>h+=`<div class="qs">ℹ️ ${esc(t)}</div>`);
+ if(pass){ANS[i]=txt;save();h=`<div class="msg ok pop">🏅 Benar! Kamu meraih lencana "${sl.e} ${sl.b}".</div>`+h}
+ else h='<div class="msg bad">Belum tepat, tetapi kamu sudah dekat. Baca petunjuk 💡 di bawah.</div>'+h;
+ o.innerHTML=h;LS=S;LS.cv=$('#lcv');sync(LS,1);upd()}
+$('#qs').onclick=e=>{const c=e.target.closest('.card');if(!c)return;const i=cards().indexOf(c);
+ if(e.target.classList.contains('pri'))check(i,c.querySelector('textarea').value);
+ else if(e.target.closest('.kj')&&e.target.tagName=='BUTTON'&&TCH)c.querySelector('textarea').value=TCH[i]};
+/* ===== Login dosen (kunci jawaban terenkripsi AES-GCM) ===== */
+const KB='eyJzIjoiWWhOL1J0aXM4WXNsaUhXRXpjb2Y5dz09IiwiaSI6Ii9aOEs4K2ltTHRFR1dCUFUiLCJkIjoiSU1uamozdnd4a2EvVXEvNTZ5MjFMU3FyWFJ4SXVTWVQzaUpLa0ozc2hadUc3MHdWYVhNdUo1NExndmgzVmNNMFhJT3h3bncyczBvc20rVCtkL3gvZkRIUk9yTnNyTFR1ZFE2MWc4TW1jTzBiSFJMNjMvRWJWSVgvb1hmYjdHdnhmRUtHdHVWMDlZMC8xV0c1aG14KzBYZG9YZTNrNE9oS1RUa0gxaWNzRjlvdXRyQm4rL0hlY1ZYMCswRnYzL0FJRDM3bnFpZ3hZUjhhbEt6b2ZSNXRZdURKM3pTYUhhU1IvOFlOWFNvL3U0V1NzdkdGSzc4SlZjUHpiSngvQkdwSVRXZTFVUW85RUg1K1BocFdtRk1mcUNVZGZCZjZ3MTBTRkxleVZlTmh5ay9TZkhuV004RGNtUjhnK0Nnb1k2cDkrR0NuT0NCL21NaUdhQzh5T05vLytCSVhxNUpqdU5pUDY3WW45ZENFWWJBeGhPUGlRTHIwRFUzWjU0MFhsQi9CUk1jOE5zTTdYWTIwcFA4Wm9YZlF1cmc3Uk5VSWw3WFRScmZwQUxWSnR5bWROUEp1Z3IvV29tZW96RXNqRk05UGIycU5rYktNU3JoYm9GL2NkaVplWW5Ra0p6QTlGSmZiRDMxZDZWY2d3c3JNcjAvdlJEVU5sTjFCZGdBa0UyZWQvQVFvbkRVWHRXZTF3dk90RjVKNWd4QjVucUVSMklBTzRSa052aG9mZWxNcGxGUHdqZXp6OXhSSi82VEcwU080K3Bsb2JZcmJTcXdGZ2hZcFhCdytjUnQ3Nk9CT0xzRzY2QTlhbU5zaXR5TTZJcFdVZUFKVXp6NG9ON0ljbUNlUFpFQWtZWkdrQlpLaUFPYWRPL2ZLWTZHV2NDeUwrNmMxMTUxZ2JpM0UwWlVQU1pySk9kZnNYcmpvNGJpejF0bjE4WGlVNUZUSkpwZnkvckJHUGtQMlNERE5WalJuaWNWc0FCMm1rRHhkSlBlc0JsZWRXblMrcmVtOXNiOXpaM29mMTdxQjVXV2xmL3QwWFFCTGZQV2szamJVdVRKQmVWaUJBdlNQbHRJRERIcXJETVNrK1ZXZG8zYmFwRjNrL0cxTXZlU0poQzJLd01idmNsbzJRbTJ2blk5SGtaUTdILzZKZmJOam9pMklVMmt0MDJHamlmR0ZTSTVqMWZadjdBSm5Dc25iekcxQUNHQmtzeVMyUkFRYXdmQzcyVnlWdnNXelpTcWFVUkdNVVdoT2owYys4c3Rla2d5SldWL2E5cC8zS2JsaVJYNUVldXNXb1NJNE9OUDBHbEsyREg5dEI4bnVkYld1cFFJS2hzdU1uNWg3MVJYOEtWM0Nid1pFbGlvdlh4L2pldWU5NTBQWEpmVk5CY1FJNERsTjFlMlFTQWxIOWVSdXZwS0pYWkpvc1dtZVZFb1htRjRvZnh1MmFDK0YvYWhPenRnYkxrWHNxUXBrOThaWkVMNlJLdEdacnphM0NkWVgxUXJXMWhwVnA5dklMRm4zRzUwR3NZOXE5S2VVTHV5NEFUNGdmMkMzM3R5SzBFODVZL3ppTXQ3YmhLMVRQeEJGaFI4dDVGRVFLTjAwNDBwZVE5cTF0NVczQnI4ZkpTZkZ0aHVNR2x6T1FXMjU3WlJiYlhJcVhPQmRldGVrMlRycG5xRUpFaHppYnNaa3RKV1FUd1lURmlrR1dZaWkxQ0VJbDB5TFE1cG1kZjlCbGtaM0tuelFjU0Jwd29mM1lMaTFNUWRCeFpDN3JNWUxLQ1NwczUrME43VkpPbW1xRUYzenMzbzBJejhUSXBiRCtqeWZaTWE3RVkwdVorSkJsY3lQMjU4WmIwRGNzNDNoQXUrNUZHRmFKVDFIYUFBamxlQVcyRmF4cys3ZDdUaUVTVnBxZHR6UzZubEpOcktwdjFoTE44MVRKZk5QanhHQzBGR01CSGNzKzUrRnZDbitFMU1ScVBUd3VqR0wxdm1MUDhWMGhic3g2eUliRnZtd1dCSU1XcVdsK3lKT0lSYUdxREh0Mm1EV0E0bElIOW9lRFdrVjQzRjBxaXE0d2lUL09CMGVLWmEydTd1ejg2dEJ3cE93Z2pXdTBLQUgwYWo4N2FiZWRjTHFrZlhUNkVWT1BVWW9aZ3VaTGhZVlhrcE5DUlVMY1dDODZkdlRBaHBiSk4vd2F1ZXp3Qi9MVFdYTHM1ekU3R3c0ek9hR25lWmtYSHd3ajBjTmo1TVJ4ekNRMkovZjNNaXNDWW94NDlQakJ4dWVCN1AvYUUva0VWaUdVWE03Uy9VNS9Da1RoYnBDcmh4OXhmU3NYemg2Q3NYTm5WdFpwd3RoeC8xVVkxanhKNlU0Mjd1Q0lHZC9jMTJSNXZ2cUg2RXJQendwcUQ5WHg1U0ltRFN0OEgxY3ZjejY4aWJZZ0R6VG9aM0N4NTBFakhQMHBSNnJPVXRNS00vUXhmb2VvL2xVblJoMkdRWWNwSllBTlZCZWM0KzdWa2VSdTNiVlZ0Y1gzSCsrajFvRFJONWUrbkt4MzdMYm1QZitZR1AwUHg5YzYrNUxPRXBneTJlVHVjZWZ5MzExL1hSc3BrV0l4YVJEOU9nYmtyd3E4b2ZoQk1MRE1PN0xIeTNuRi9NZ0doT0JZTmNGRkxSVVlydEx2bEpLSCtOd3VSYUxUeXFVeGVkSFVWN1JkWUNMclpmOVcxalF2bDJndGliWGJJeXRUK0YvemNWTHZNOE1mMW9CWVNMQmtxY0hldUprR2ZUeGFJalZ1cU5ybWtFMUphWTRRZVNXRUdRbjhVWHBHVGh2aVF3Y2h4TkdJMmI3OW1xQnk1MWh3RnB2RE5QbEk4S1RWdXZWWjRlNXlUZmxvZTFGOFdZK1JSK2NuR3VKZUZ0aDZ2OUtwd2NNaU1QZDEwUUhiaFJMK2hMUDdxalFlaktrS29xc1BUWFlSV0NncTlPY0JOU0Fkb0JSZkJIbkI3ZlBmY2RTZFB5V2RmVnRiNlJQSjA1cG9YQnkzKzdSay9XSmwyODZLUnpjRkx1RStpdVNSR2xtVlg4czFRVml5YnY0S3lMdzJob0xkcHA1VXF0ODN3eDJQeGtwT2RLaDJVU2o5NFUwZ1gxZ05MWEJTd29iN0xpZlJScjNzRnFndlowcGtYc21WM1lPOVBBT3R2clVyYkU3LzJBeW96Q1dzUkRpeTQzWEwzMnc5bHV2eEFjMTNLZklVbTlsSVNRM2E2bmdwS1o5ODNScWdpTGdXcC9ab3FGRzh6ZnVmM01qQ0RJVU05RTFtL05wRlMzUVJZa3FNTU9mbjdkN0RkMWEyakdPQitpaUNlZzRTQnM5cENQT3pxZEcifQ==',b64=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
+async function dec(u,p){const e=new TextEncoder(),o=JSON.parse(atob(KB)),k0=await crypto.subtle.importKey('raw',e.encode(u+':'+p),'PBKDF2',false,['deriveKey']),
+ k=await crypto.subtle.deriveKey({name:'PBKDF2',salt:b64(o.s),iterations:150000,hash:'SHA-256'},k0,{name:'AES-GCM',length:256},false,['decrypt']);
+ return JSON.parse(new TextDecoder().decode(await crypto.subtle.decrypt({name:'AES-GCM',iv:b64(o.i)},k,b64(o.d))))}
+function dshow(){const on=!!TCH;$('#dl').classList.toggle('hide',on);$('#dk').classList.toggle('hide',!on);
+ $('#dk').innerHTML=on?'<div class="card"><b>✅ Mode dosen aktif.</b> Tab Latihan kini membuka semua misi dan menampilkan kunci per soal.<br><button class="sec" id="dout">Keluar</button></div>'+LT.map((s,i)=>`<div class="card"><b>Misi ${i+1}. ${s.n}</b><pre>${esc(TCH[i])}</pre></div>`).join(''):'';
+ cards().forEach((c,i)=>c.querySelector('.kj pre').textContent=on?TCH[i]:'');gate()}
+$('#db').onclick=async()=>{const e=$('#de');e.classList.add('hide');try{if(!(window.crypto&&crypto.subtle))throw'nocrypto';TCH=await dec($('#du').value.trim().toLowerCase(),$('#dp').value);$('#dp').value='';dshow()}catch(x){e.textContent=x==='nocrypto'?'Browser ini tidak mendukung enkripsi. Buka lewat https (mis. GitHub Pages).':'Username atau password salah.';e.classList.remove('hide')}};
+$('#dk').onclick=e=>{if(e.target.id=='dout'){TCH=null;dshow()}};
+gate();
+
+
+/* ===== Tab & highlight ===== */
+document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>{document.querySelectorAll('nav button').forEach(x=>x.classList.toggle('on',x==b));['teori','sim','lab','latihan','view','dosen'].forEach(t=>$('#'+t).classList.toggle('hide',t!=b.dataset.t));scrollTo(0,0)});
+document.querySelectorAll('pre').forEach(p=>{p.innerHTML=esc(p.textContent).replace(/(--.*)|('[^']*')|\b(CREATE|TABLE|ALTER|ADD|MODIFY|DROP|COLUMN|RENAME|TO|CONSTRAINT|CHECK|PRIMARY|KEY|REFERENCES|UNIQUE|INSERT|INTO|VALUES|SELECT|FROM|WHERE|JOIN|CROSS|ON|AND|DESC|IN|OR|REPLACE|VIEW|AS|USER|IDENTIFIED|BY|GRANT|REVOKE|SESSION|WITH|OPTION|READ|ONLY|CONNECT)\b/g,(m,c,s,k)=>c?`<span class="cm">${c}</span>`:s?`<span class="s">${s}</span>`:`<span class="k">${k}</span>`)});
+</script>
+</body>
+</html>
